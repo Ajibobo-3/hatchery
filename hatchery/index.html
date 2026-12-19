@@ -46,6 +46,10 @@ nav button:hover { background: #ffd65e; }
 #walletPick { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 #walletPick > div { border: 2px solid var(--ink); border-radius: 14px; padding: 16px; display: grid; gap: 10px; align-content: space-between; }
 #walletPick p { font-size: 15px; }
+#setup { display: grid; gap: 14px; }
+#setup ol { margin: 0; padding-left: 24px; display: grid; gap: 10px; }
+#setup li::marker { font-weight: 700; }
+#copyExt { display: block; margin-top: 6px; }
 #walletIn b { font: 900 34px/1 var(--show); }
 #walletIn dl { display: flex; flex-wrap: wrap; gap: 10px 34px; }
 .logo { font-size: 25px; margin-right: auto; padding-left: 0; color: var(--yolk); }
@@ -450,7 +454,19 @@ ol { padding-left: 22px; display: grid; gap: 14px; }
   <h2 id="walletTitle">Connect a wallet</h2>
   <div id="walletPick">
     <div><h3>Phantom</h3><p>Solana. See your SOL, $HATCH and BAWK.</p><button id="goPhantom">Connect Phantom</button><a id="getPhantom" class="button" target="_blank" rel="noopener noreferrer">Get Phantom</a></div>
-    <div><h3>Noshi</h3><p>Litecoin. See your LTC and inscriptions.</p><button id="goNoshi">Connect Noshi</button><a id="getNoshi" class="button" href="https://wallet.noshi.cc/" target="_blank" rel="noopener noreferrer">Get Noshi</a></div>
+    <div><h3>Noshi</h3><p>Litecoin. See your LTC and inscriptions.</p><button id="goNoshi">Connect Noshi</button><a id="getNoshi" class="button" href="https://wallet.noshi.cc/noshi-chrome-mv3-v0.1.0.zip" target="_blank" rel="noopener noreferrer">Install Noshi</a></div>
+  </div>
+  <div id="setup" hidden>
+    <h3 id="setupTitle"></h3>
+    <ol id="noshiSteps">
+      <li>Your download from Noshi has started. Unzip it into a folder you’ll keep. <a href="https://wallet.noshi.cc/" target="_blank" rel="noopener noreferrer">No download? Get it from Noshi’s site</a></li>
+      <li>Open a new tab and paste this address. <button id="copyExt" class="alt">Copy chrome://extensions</button></li>
+      <li>Turn on <b>Developer mode</b>, top right.</li>
+      <li>Click <b>Load unpacked</b> and choose the unzipped folder.</li>
+      <li>Open Noshi and create your wallet. Then come back here.</li>
+    </ol>
+    <p id="phantomSteps">Add Phantom to your browser from the page that just opened, and create your wallet. Then come back here.</p>
+    <div class="row"><button id="setupDone"></button><button id="setupBack" class="alt">Back</button></div>
   </div>
   <div id="walletIn" hidden>
     <div class="kitTop"><canvas id="walletHen" role="img" aria-label="Your wallet’s hen"></canvas><div><b id="walletName"></b><code id="walletAddress"></code></div></div>
@@ -1295,10 +1311,22 @@ self.BIRDS = {
   const flag = v => { try { if (v === undefined) return localStorage.getItem('hatchery.wallet'); localStorage.setItem('hatchery.wallet', v); } catch { /* private mode */ } return null; };
   const shortAddress = a => `${a.slice(0, 5)}…${a.slice(-4)}`;
   const phone = /iPhone|iPad|Android/i.test(navigator.userAgent);
+  // Browsers don't let a site install a wallet itself, so this walks people through it and connects after.
+  const LATER = 'hatchery.join', desktopChrome = !phone && 'chrome' in self && !/Firefox/.test(navigator.userAgent);
+  const later = v => { try { const was = sessionStorage.getItem(LATER); v ? sessionStorage.setItem(LATER, v) : sessionStorage.removeItem(LATER); return was; } catch { return null; } };
+  let setup = '';
   function walletState(message) {
     $('wallet').textContent = owner ? shortAddress(owner) : small.matches ? 'Connect' : 'Connect wallet';
     $('walletTitle').textContent = owner ? `${WALLETS[kind].label} wallet` : 'Connect a wallet';
-    $('walletPick').hidden = !!owner;
+    if (owner || (setup && WALLETS[setup].find())) setup = '';
+    $('walletPick').hidden = !!owner || !!setup;
+    $('setup').hidden = !setup;
+    if (setup) {
+      $('walletTitle').textContent = `Install ${WALLETS[setup].label}`;
+      $('setupTitle').textContent = setup === 'noshi' ? 'Five quick steps' : 'One quick step';
+      $('noshiSteps').hidden = setup !== 'noshi'; $('phantomSteps').hidden = setup !== 'phantom';
+      $('setupDone').textContent = `I’ve installed it. Connect ${WALLETS[setup].label}`;
+    }
     $('walletIn').hidden = $('walletOff').hidden = $('walletUse').hidden = !owner;
     for (const [id, name] of [['phantom', 'Phantom'], ['noshi', 'Noshi']]) {
       const here = !!WALLETS[id].find();
@@ -1309,7 +1337,7 @@ self.BIRDS = {
     const spot = `https://${host}/`;
     $('getPhantom').href = phone ? `https://phantom.app/ul/browse/${encodeURIComponent(spot)}?ref=${encodeURIComponent(spot)}` : 'https://phantom.com/download';
     $('getPhantom').textContent = phone ? 'Open in Phantom' : 'Get Phantom';
-    $('walletSay').textContent = message ?? (owner ? 'Connected.' : 'Installed one just now? Reload this page. Noshi needs Chrome on a computer.');
+    $('walletSay').textContent = message ?? (owner ? 'Connected.' : setup ? (setup === 'noshi' ? 'Noshi isn’t on the Chrome Web Store yet, so for now it’s added by hand.' : '') : 'No wallet yet? Pick one and we’ll help you install it.');
   }
   async function setOwner(which, address) {
     const good = typeof address === 'string' && (which === 'phantom' ? isAddress(address) : /^[a-zA-Z0-9]{20,110}$/.test(address));
@@ -1347,6 +1375,24 @@ self.BIRDS = {
   $('walletClose').onclick = () => $('walletBox').close();
   $('goPhantom').onclick = () => join('phantom');
   $('goNoshi').onclick = () => join('noshi');
+  $('getNoshi').onclick = e => {
+    if (!desktopChrome) { e.preventDefault(); walletState(`Noshi only runs in Chrome, Brave or Arc on a computer. Open ${host} there to install it.`); return; }
+    setup = 'noshi'; walletState();
+  };
+  $('getPhantom').onclick = () => { if (!phone) { setup = 'phantom'; walletState(); } };
+  $('copyExt').onclick = () => copy('chrome://extensions', $('copyExt'));
+  $('setupBack').onclick = () => { setup = ''; walletState(); };
+  $('setupDone').onclick = () => { later(setup); location.reload(); }; // a new wallet only reaches a page loaded after it
+  async function finishSetup() {
+    const which = later();
+    if (!WALLETS[which] || owner) return;
+    if (!$('walletBox').open) $('walletBox').showModal();
+    for (let k = 0; k < 15 && !WALLETS[which].find(); k++) await new Promise(r => setTimeout(r, 100));
+    if (owner) return;
+    if (WALLETS[which].find()) { join(which); return; }
+    setup = which;
+    walletState(`${WALLETS[which].label} isn’t in this browser yet. ${which === 'noshi' ? 'Check that it’s switched on in chrome://extensions, then try again.' : 'Finish installing it, then try again.'}`);
+  }
   $('walletOff').onclick = async () => {
     const which = kind;
     flag('');
@@ -1370,7 +1416,7 @@ self.BIRDS = {
     try { const address = await WALLETS[which].quiet(); if (address && !owner && !asking) setOwner(which, address); } catch { /* not approved, or locked */ }
   }
   addEventListener('noshi#initialized', welcomeBack);
-  addEventListener('load', welcomeBack);
+  addEventListener('load', () => { welcomeBack(); finishSetup(); });
   welcomeBack();
   small.addEventListener('change', () => walletState());
 
