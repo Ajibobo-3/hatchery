@@ -10,17 +10,222 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffc21a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23ffc21a'/%3E%3Cpath fill='%23e5371b' d='M5 1h2v2H5zM8 1h2v2H8z'/%3E%3Cpath fill='%23fff' d='M4 3h8v12H4z'/%3E%3Cpath fill='%2320140e' d='M5 6h1v2H5zM10 6h1v2h-1z'/%3E%3Cpath fill='%23ff8a00' d='M6 8h4v2H6z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
+<style>
+/* Yolk yellow, comb red, shell white, Litecoin blue. Condensed lettering off the side of a rocket. */
+@font-face { font-family: "Big Shoulders"; src: url(fonts/big-shoulders-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Instrument Sans"; src: url(fonts/instrument-sans-latin-wght-normal.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Sometype Mono"; src: url(fonts/sometype-mono-latin-wght-normal.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+:root { color-scheme: light; --yolk: #ffc21a; --red: #d42c12; --blue: #24519f; --shell: #fffaf0; --ink: #20140e; --soft: #66503f; --line: #20140e26;
+  --show: "Big Shoulders", "Arial Narrow", Impact, sans-serif; --sans: "Instrument Sans", system-ui, sans-serif; --mono: "Sometype Mono", ui-monospace, Menlo, monospace; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: 104px; }
+body { margin: 0; background: var(--yolk); color: var(--ink); font: 17px/1.5 var(--sans); overflow-x: clip; }
+h1, h2, h3, p, dl, dd, ul, figure { margin: 0; }
+h1, h2, h3, .logo, #count { font-family: var(--show); font-weight: 900; line-height: 0.94; text-wrap: balance; }
+h1 { font-size: clamp(56px, 8vw, 124px); }
+h2 { font-size: clamp(42px, 5.4vw, 76px); }
+h3 { font-size: 27px; font-weight: 800; }
+a { color: inherit; }
+.small { font-size: 14px; }
+.wrap { max-width: 1240px; margin: auto; padding: clamp(48px, 7vw, 96px) max(4vw, 16px); display: grid; gap: 22px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+#flock { position: fixed; inset: 0; width: 100%; height: 100%; }
+main, footer { position: relative; }
+nav, #you, #play, #launch, #board, #how, footer { opacity: 0.999; } /* keeps some browsers from clipping the canvas behind them */
+#tip { position: fixed; z-index: 4; top: 0; left: 0; pointer-events: none; background: var(--ink); color: #fff; padding: 7px 11px; border-radius: 6px; font: 500 14px/1.35 var(--mono); white-space: pre-line; }
+nav { position: sticky; z-index: 5; top: 46px; display: flex; align-items: center; gap: 4px; padding: 6px max(4vw, 10px); background: var(--ink); color: #fff; }
+nav a { padding: 10px 12px; min-height: 44px; text-decoration: none; font-weight: 600; font-size: 15px; white-space: nowrap; }
+nav a:hover { color: var(--yolk); }
+nav button { min-height: 40px; padding: 8px 16px; font-size: 15px; background: var(--yolk); color: var(--ink); margin-left: 8px; white-space: nowrap; }
+nav button:hover { background: #ffd65e; }
+#walletBox[open] { display: grid; gap: 16px; }
+#walletIn { display: grid; gap: 16px; }
+#walletIn b { font: 900 34px/1 var(--show); }
+#walletIn dl { display: flex; flex-wrap: wrap; gap: 10px 34px; }
+.logo { font-size: 25px; margin-right: auto; padding-left: 0; color: var(--yolk); }
+
+button, .button { font: 700 16px/1.2 var(--sans); min-height: 46px; padding: 12px 20px; border: 0; border-radius: 8px; background: var(--ink); color: #fff; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+button:hover, .button:hover { background: #452c1e; }
+.alt { background: #ecdcc2; color: var(--ink); }
+.alt:hover { background: #dfcaa8; }
+input, textarea, select { font: 400 16px/1.4 var(--sans); color: inherit; width: 100%; min-height: 46px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; }
+textarea { resize: vertical; }
+label { font-weight: 600; font-size: 15px; display: grid; gap: 5px; align-content: start; }
+
+#caBar { position: sticky; top: 0; z-index: 6; width: 100%; border-radius: 0; background: var(--red); min-height: 46px; padding: 7px 12px; gap: 4px 12px; flex-wrap: wrap; font-size: 15px; opacity: 0.999; }
+#caBar:hover { background: #ac210b; }
+#caBar b { font: 900 21px/1 var(--show); }
+#caBar code { background: none; color: #fff; padding: 0; font-size: 15px; }
+#caBar span { background: #fff; color: var(--ink); border-radius: 6px; padding: 5px 12px; font-size: 14px; }
+#caBar:focus-visible { outline-offset: -4px; outline-color: #fff; }
+#caFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+#caFoot b { font: 900 26px/1 var(--show); color: var(--yolk); }
+.flying #caBar { visibility: hidden; }
+#top { min-height: calc(100vh - 102px); min-height: calc(100svh - 102px); display: grid; align-items: center; padding: 40px max(4vw, 16px); }
+#top > div { width: min(50%, 640px); display: grid; gap: 20px; justify-items: start; }
+#top p { max-width: 42ch; font-size: 19px; }
+#top .button { background: var(--red); font-size: 19px; padding: 16px 28px; }
+#top .button:hover { background: #ac210b; }
+dt { font-size: 14px; }
+dd { font: 600 22px/1.2 var(--mono); letter-spacing: -0.03em; }
+#hatch { background: var(--ink); color: #fff; border-radius: 14px; padding: 16px 18px; display: grid; gap: 11px; max-width: 100%; }
+#hatch b { font: 900 34px/1 var(--show); color: var(--yolk); margin-right: 8px; }
+#top #hatch p { font-size: 15px; max-width: none; }
+#hatch code, footer code { background: #ffffff1f; color: #fff; }
+#hatch .button, #top #hatch button { background: #fff; color: var(--ink); font-size: 15px; padding: 10px 16px; min-height: 44px; }
+#top #hatch #copyHatch { background: var(--yolk); }
+#hatch .button:hover, #top #hatch button:hover { background: #ffd65e; }
+#stats { display: flex; flex-wrap: wrap; gap: 14px 32px; margin-top: 8px; }
+#top #asOf { font-size: 14px; }
+
+#top .second { background: var(--ink); }
+#top .second:hover { background: #452c1e; }
+#you { background: var(--blue); color: #fff; }
+#you .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 50px; align-items: center; }
+.ask { display: grid; gap: 18px; }
+.ask > p { max-width: 44ch; }
+#henForm { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+#henForm label { flex: 1 1 220px; }
+#henForm input { color: var(--ink); min-height: 56px; font-size: 20px; }
+#henForm button, #henShare { background: var(--yolk); color: var(--ink); min-height: 56px; font-size: 18px; }
+#henForm button:hover, #henShare:hover { background: #ffd65e; }
+#henSay { font: 800 27px/1.15 var(--show); min-height: 31px; }
+#henCard { width: 100%; aspect-ratio: 1; border-radius: 18px; }
+#you :focus-visible { outline-color: var(--yolk); }
+#play { background: var(--yolk); }
+#play .wrap { grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
+#fight, #talk { display: grid; gap: 16px; }
+#fightForm { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }
+#fightForm button { background: var(--red); min-height: 46px; }
+#fightSay { font: 800 27px/1.15 var(--show); min-height: 31px; }
+#fightCard { width: 100%; aspect-ratio: 1080 / 800; border-radius: 16px; }
+#bawked { background: var(--ink); color: var(--yolk); border-radius: 16px; padding: 24px; min-height: 170px; font: 800 clamp(30px, 3.4vw, 44px)/1.08 var(--show); overflow-wrap: anywhere; }
+#launch { background: var(--shell); }
+.bench { display: grid; grid-template-columns: 270px minmax(0, 1fr) 290px; gap: 34px; align-items: start; }
+.art, .form { display: grid; gap: 16px; }
+#hen { width: 100%; aspect-ratio: 1; image-rendering: pixelated; border-radius: 14px; border: 2px solid var(--ink); }
+.art .row > * { flex: 1; padding: 10px; font-size: 14px; text-align: center; }
+#upload { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; opacity: 0; }
+#upload:focus-visible + *, label:has(+ #upload:focus-visible) { outline: 3px solid var(--blue); }
+#traits { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#traits select { padding: 8px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form h3 { margin-top: 12px; }
+.slide span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+output { font: 600 15px var(--mono); letter-spacing: -0.03em; color: var(--red); }
+input[type="range"] { padding: 0; border: 0; min-height: 30px; accent-color: var(--red); background: none; }
+#chart { display: block; width: 100%; height: 230px; overflow: visible; }
+#chart text { font: 500 13px var(--mono); letter-spacing: -0.03em; fill: var(--ink); }
+#result { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; border-top: 2px solid var(--ink); padding-top: 14px; }
+#result dd { font-size: 19px; }
+#result small { display: block; font: 400 14px/1.35 var(--sans); letter-spacing: 0; color: var(--soft); }
+#warn { font-weight: 600; min-height: 26px; }
+
+.pad { background: var(--yolk); border-radius: 14px; padding: 20px; display: grid; gap: 16px; position: sticky; top: 118px; }
+#checks { list-style: none; padding: 0; display: grid; gap: 9px; font-size: 15px; line-height: 1.35; }
+#checks li { display: grid; grid-template-columns: 22px 1fr; gap: 9px; }
+#checks svg { width: 22px; height: 22px; }
+.tick { grid-template-columns: 24px 1fr; gap: 9px; font-weight: 400; line-height: 1.35; }
+.tick input { width: 22px; height: 22px; min-height: 0; accent-color: var(--ink); margin: 0; }
+#ignite { background: var(--red); font: 900 40px/1 var(--show); min-height: 78px; border-radius: 12px; box-shadow: 0 7px 0 #8f1a06; }
+#ignite:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 2px 0 #8f1a06; }
+#ignite:disabled { background: #b59b62; box-shadow: 0 7px 0 #8d763f; color: #fff6de; cursor: not-allowed; }
+
+#board { background: var(--red); color: #fff; }
+#board p { max-width: 62ch; }
+#coins { display: grid; }
+.coin { display: grid; grid-template-columns: 62px minmax(0, 1.6fr) 1fr 1fr 1fr auto; gap: 18px; align-items: center; padding: 13px 0; border-top: 2px solid #ffffff4d; }
+.coin canvas { width: 62px; border-radius: 10px; image-rendering: pixelated; display: block; }
+.coin b { font: 800 27px/1 var(--show); display: block; overflow-wrap: anywhere; }
+.coin span { font-size: 14px; }
+.coin div > em { display: block; font: 600 17px var(--mono); letter-spacing: -0.03em; }
+.coin .button { background: #fff; color: var(--ink); }
+.coin .button:hover { background: var(--yolk); }
+
+#model { min-height: 100vh; display: grid; align-items: center; padding: 60px max(4vw, 16px); color: #fff; }
+#model > div { width: min(47%, 580px); display: grid; gap: 20px; }
+#model dl { display: grid; gap: 10px; }
+#model dl div { border-top: 2px solid #ffffff66; padding-top: 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+
+#how { background: var(--shell); }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; border-top: 2px solid var(--ink); padding-top: 24px; }
+.three > div { display: grid; gap: 8px; align-content: start; }
+#how > div > p { max-width: 70ch; }
+code { font: 500 15px var(--mono); letter-spacing: -0.03em; overflow-wrap: anywhere; background: #f1e3ca; padding: 3px 6px; border-radius: 5px; }
+footer { background: var(--ink); color: #f3e4cd; }
+footer .wrap { padding-block: 40px; gap: 14px; font-size: 15px; }
+footer p { max-width: 90ch; }
+#sources a { margin-right: 10px; display: inline-block; padding-block: 3px; }
+
+/* Lift-off takes over the whole screen */
+.flying { overflow: hidden; }
+.flying main, .flying footer, .flying nav { visibility: hidden; }
+#show { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; }
+#count { font-size: clamp(90px, 26vw, 330px); color: #fff; text-align: center; text-shadow: 0 6px 0 #b12209; }
+#count.word { font-size: clamp(44px, 9vw, 120px); align-self: end; margin-bottom: 110px; }
+#skip { position: absolute; bottom: 24px; right: 24px; }
+
+dialog { border: 0; border-radius: 18px; background: var(--shell); color: inherit; padding: 28px; width: min(680px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); overflow-y: auto; }
+dialog::backdrop { background: #20140eb3; }
+dialog h2 { font-size: 46px; overflow-wrap: anywhere; }
+.kitTop { display: grid; grid-template-columns: 118px 1fr; gap: 18px; align-items: center; }
+.kitTop canvas { width: 118px; border-radius: 14px; image-rendering: pixelated; }
+.kitTop div { display: grid; gap: 8px; }
+ol { padding-left: 22px; display: grid; gap: 14px; }
+#fields { display: grid; margin-top: 8px; }
+#fields div { display: grid; grid-template-columns: 92px 1fr auto; gap: 10px; align-items: center; border-top: 1px solid var(--line); padding: 6px 0; }
+#fields span { font-size: 14px; color: var(--soft); }
+#fields output { color: var(--ink); overflow-wrap: anywhere; }
+#fields button { min-height: 44px; padding: 8px 12px; font-size: 14px; }
+#kitNote { margin-top: 12px; color: var(--soft); }
+
+@media (max-width: 1080px) {
+  .bench { grid-template-columns: 230px minmax(0, 1fr); }
+  .pad { grid-column: 1 / -1; position: static; }
+}
+@media (max-width: 679px) {
+  #caBar code { order: 3; font-size: 13px; width: 100%; }
+  html { scroll-padding-top: 60px; }
+  nav { gap: 0; position: relative; top: 0; } nav a { padding: 10px 7px; font-size: 14px; } .logo { font-size: 20px; }
+  nav a:nth-child(4), nav a:nth-child(5) { display: none; }
+  nav button { padding: 8px 11px; font-size: 14px; margin-left: 4px; }
+  #you .wrap, #play .wrap { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  #play .wrap { gap: 54px; }
+  #fightForm { grid-template-columns: 1fr 1fr; } #fightForm button { grid-column: 1 / -1; }
+  #top .row .button { font-size: 16px; padding: 14px 18px; }
+  #top { padding-top: 41vh !important; align-items: end; padding-bottom: 26px; }
+  #top > div, #model > div { width: 100%; gap: 14px; }
+  #top p { font-size: 17px; }
+  #stats { gap: 10px 20px; } #stats dd { font-size: 18px; }
+  #model { align-items: end; padding-top: 52vh; }
+  .bench, .three { grid-template-columns: minmax(0, 1fr); }
+  .coin { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 8px 12px; }
+  .coin canvas { width: 52px; }
+  .coin .num { grid-row: 2; } .coin .num:nth-of-type(2) { grid-column: 1 / 3; } .coin .num:nth-of-type(3) { grid-column: 3; } .coin .num:nth-of-type(4) { display: none; }
+  #result { grid-template-columns: 1fr 1fr; }
+  dialog { padding: 18px 16px; } .kitTop { grid-template-columns: 84px 1fr; } .kitTop canvas { width: 84px; } dialog h2 { font-size: 34px; }
+  #fields div { grid-template-columns: 1fr auto; } #fields span { grid-column: 1 / -1; }
+}
+@media (max-width: 400px) { .pair { grid-template-columns: 1fr; } .logo { font-size: 18px; } nav a { font-size: 13px; padding: 10px 5px; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
 </head>
 <body>
 <canvas id="flock" aria-hidden="true"></canvas>
 <p id="tip" hidden></p>
 
+<button id="caBar" class="copyCa" aria-label="Copy the $HATCH contract address"><b>$HATCH CA</b> <code>FvsxGkfDWxmABD2d6AAjG6mtxb4B7g9yzoyS7xgbpump</code> <span>Copy</span></button>
+
 <nav aria-label="Main">
   <a class="logo" href="#top">The Hatchery</a>
+  <a href="#you">Your hen</a>
   <a href="#launch">Launch</a>
   <a href="#board">Coins</a>
   <a href="#model">What is BAWK?</a>
+  <button id="wallet">Connect wallet</button>
 </nav>
 
 <main>
@@ -28,13 +233,53 @@
     <div>
       <h1>Launch a coin paired with BAWK</h1>
       <p>BAWK is an AI model stored on Litecoin, split across 1,000 chickens. Design your coin, test its price curve, then send it up.</p>
-      <a class="button" href="#launch">Build your coin</a>
+      <div class="row"><a class="button" href="#launch">Build your coin</a><a class="button second" href="#you">Which hen are you?</a></div>
+      <div id="hatch">
+        <p><b>$HATCH</b> <span>The Hatchery’s own coin, paired with BAWK</span></p>
+        <code id="hatchCa">FvsxGkfDWxmABD2d6AAjG6mtxb4B7g9yzoyS7xgbpump</code>
+        <div class="row"><button id="copyHatch">Copy address</button><a class="button" href="https://pump.fun/coin/FvsxGkfDWxmABD2d6AAjG6mtxb4B7g9yzoyS7xgbpump" target="_blank" rel="noopener noreferrer">View on pump.fun</a></div>
+        <p class="small">High risk. You could lose everything you put in.</p>
+      </div>
       <dl id="stats">
         <div><dt>BAWK price</dt><dd id="sPrice"></dd></div>
         <div><dt>Market cap</dt><dd id="sCap"></dd></div>
         <div><dt>Coins paired</dt><dd id="sCoins"></dd></div>
       </dl>
       <p id="asOf" class="small" role="status"></p>
+    </div>
+  </section>
+
+  <section id="you">
+    <div class="wrap">
+      <div class="ask">
+        <h2>Which hen are you?</h2>
+        <p>Your X username is hiding a chicken. Type it in to meet your hen.</p>
+        <form id="henForm"><label>Your X username <input id="handle" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@username"></label><button>Hatch my hen</button></form>
+        <p id="henSay" role="status"></p>
+        <div id="henActions" class="row" hidden><a id="henShare" class="button" target="_blank" rel="noopener noreferrer">Share on X</a><button id="henSave" class="alt">Save picture</button><button id="henUse" class="alt">Build a coin with it</button></div>
+        <p class="small">No sign-in and no wallet needed. Your username stays in your browser unless you share your hen.</p>
+      </div>
+      <canvas id="henCard" role="img" aria-label="Your hen will appear here"></canvas>
+    </div>
+  </section>
+
+  <section id="play">
+    <div class="wrap">
+      <div id="fight">
+        <h2>Hen fight</h2>
+        <p>Two usernames go in. One hen struts out.</p>
+        <form id="fightForm"><label>First hen <input id="f1" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@you"></label><label>Second hen <input id="f2" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@friend"></label><button>Fight</button></form>
+        <p id="fightSay" role="status"></p>
+        <canvas id="fightCard" role="img" aria-label="The fight result will appear here"></canvas>
+        <div id="fightActions" class="row" hidden><a id="fightShare" class="button" target="_blank" rel="noopener noreferrer">Share on X</a><button id="fightSave" class="alt">Save picture</button></div>
+      </div>
+      <div id="talk">
+        <h2>Bawk translator</h2>
+        <p>Say anything. Our chickens will put it in their own words.</p>
+        <label>Your words <textarea id="words" rows="3" maxlength="160">I should have read the risks first!</textarea></label>
+        <p id="bawked" aria-live="polite"></p>
+        <div class="row"><button id="speak">Hear it</button><a id="talkShare" class="button alt" target="_blank" rel="noopener noreferrer">Share on X</a><button id="talkCopy" class="alt">Copy</button></div>
+      </div>
     </div>
   </section>
 
@@ -91,11 +336,11 @@
   <section id="model">
     <div>
       <h2>One model, 1,000 chickens</h2>
-      <p>Noshi Labs took a small open AI model, a version of Qwen3 0.6B, and wrote its weights into Litecoin’s blockchain. Each chicken holds one piece. Put all 1,000 together and the model runs in your browser.</p>
+      <p>Noshi Labs took a small open AI model, a version of Qwen3 0.6B altered by Philipp Emanuel Weidmann, and wrote its weights into Litecoin’s blockchain. Each chicken holds one piece. Put them together and the model runs in your browser. There’s spare data built in, so it can be rebuilt even if some pieces go missing.</p>
       <dl>
         <div><dt>Parameters</dt><dd>596 million</dd></div>
-        <div><dt>Stored on Litecoin</dt><dd>413.4 MB</dd></div>
-        <div><dt>Average per chicken</dt><dd>about 413 KB</dd></div>
+        <div><dt>Stored on Litecoin, with its archive</dt><dd>413.4 MB</dd></div>
+        <div><dt>Chickens</dt><dd>1,000</dd></div>
       </dl>
       <p>Its makers call it the first open-source language model inscribed on Litecoin. It follows Brok, a 15.7 million parameter model inscribed on Bitcoin days earlier.</p>
       <p class="small">Point at a chicken to see its share. Numbering here is for illustration.</p>
@@ -111,14 +356,16 @@
         <div><h3>Then it graduates</h3><p>When the curve sells out, the coin moves to a PumpSwap pool. Most coins never get there. Published estimates run from about 0.6% to 3.1%.</p></div>
       </div>
       <p>BAWK the coin was created on 18 December 2026 and is very volatile. The coin on Solana and the model on Litecoin are separate things. Owning one doesn’t give you the other.</p>
-      <p>BAWK’s contract address <code id="ca"></code> <button id="copyCa" class="alt">Copy address</button></p>
     </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <p><b>Unofficial and community made.</b> The Hatchery isn’t connected to Noshi Labs, pump.fun or Litecoin. It never asks for a wallet, seed phrase or payment. Nothing here is financial advice.</p>
+    <p><b>Unofficial and community made.</b> The Hatchery isn’t connected to Noshi Labs, pump.fun or Litecoin. Connecting a Noshi wallet is optional. It lets this page see your Litecoin address, balance and inscription count, and nothing is stored. We never ask you to sign, send or pay, and never for your seed phrase. Nothing here is financial advice.</p>
+    <p><b>About $HATCH.</b> This is the coin made for this site, and the people behind the site may hold some. You don’t need it to use anything here. Any address other than this one is fake.</p>
+    <p id="caFoot"><b>$HATCH CA</b> <code>FvsxGkfDWxmABD2d6AAjG6mtxb4B7g9yzoyS7xgbpump</code> <button class="copyCa alt"><span>Copy address</span></button></p>
+    <p><a href="https://x.com/hatchery_01">Follow @hatchery_01 on X</a></p>
     <p id="sources">Sources:
       <a href="https://pump.fun/coin/8J1rJYZN5S3zhFqm19mMY3pB7gW3CjJ3CM6VxczGpump">BAWK on pump.fun</a>
       <a href="https://github.com/noshilabs">Noshi Labs on GitHub</a>
@@ -143,9 +390,862 @@
   <p id="kitNote" class="small"></p>
 </dialog>
 
-<script src="js/flock.js"></script>
-<script src="js/mascot.js"></script>
-<script src="js/curve.js"></script>
-<script src="js/app.js"></script>
+<dialog id="walletBox" aria-labelledby="walletTitle">
+  <h2 id="walletTitle">Noshi wallet</h2>
+  <div id="walletIn" hidden>
+    <div class="kitTop"><canvas id="walletHen" role="img" aria-label="Your wallet’s hen"></canvas><div><b id="walletName"></b><code id="walletAddress"></code></div></div>
+    <dl><div><dt>Balance</dt><dd id="walletLtc"></dd></div><div><dt>Inscriptions</dt><dd id="walletIns"></dd></div></dl>
+  </div>
+  <p id="walletSay" role="status"></p>
+  <div class="row"><button id="walletGo">Connect</button><a id="walletGet" class="button" href="https://wallet.noshi.cc/" target="_blank" rel="noopener noreferrer">Get Noshi wallet</a><button id="walletUse" class="alt" hidden>Build a coin with this hen</button><button id="walletOff" class="alt" hidden>Disconnect</button><button id="walletClose" class="alt">Close</button></div>
+  <p class="small">View only. If a pop-up from this site ever asks you to sign or send, reject it. Noshi is a Litecoin wallet, and $HATCH is on Solana, so you can’t buy $HATCH with it.</p>
+</dialog>
+
+<script>
+/*
+ * 1,000 chickens in plain WebGL 2. Each one stands for a piece of BAWK's
+ * model, and the whole flock flies between shapes: a field, one giant
+ * chicken, a 10 x 10 x 10 block, and a rocket.
+ */
+(function () {
+  'use strict';
+  const N = 1000, TAU = Math.PI * 2;
+  let seed = 1000;
+  const rnd = () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let k = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    k = (k + Math.imul(k ^ (k >>> 7), 61 | k)) ^ k;
+    return ((k ^ (k >>> 14)) >>> 0) / 4294967296;
+  };
+  const WHITE = [1, 0.985, 0.94], RED = [0.92, 0.2, 0.1], BEAK = [1, 0.58, 0.05], BROWN = [0.72, 0.4, 0.2], INK = [0.2, 0.14, 0.12], BLUE = [0.2, 0.42, 0.85], CREAM = [0.98, 0.88, 0.7];
+
+  // ---------- one chicken, as boxes. Forward is +z; colour index 0 takes the bird's own colour. ----------
+  function chicken() {
+    const out = [];
+    const box = (x, y, z, w, h, d, col, part = 0) => {
+      const faces = [[0, 0, 1], [0, 0, -1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]];
+      for (const n of faces) {
+        const u = n[1] ? [1, 0, 0] : [0, 1, 0], v = [n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0]];
+        const c = (a, b) => [0, 1, 2].map(k => [x, y, z][k] + (n[k] + u[k] * a + v[k] * b) * [w, h, d][k] / 2);
+        for (const p of [c(-1, -1), c(1, -1), c(1, 1), c(-1, -1), c(1, 1), c(-1, 1)]) out.push(...p, ...n, ...(col || [-1, -1, -1]), part);
+      }
+    };
+    box(0, 0.40, -0.02, 0.46, 0.40, 0.60);          // body
+    box(0, 0.58, -0.34, 0.30, 0.30, 0.16);          // tail
+    box(0.25, 0.42, -0.04, 0.07, 0.24, 0.38, null, 2); // wings
+    box(-0.25, 0.42, -0.04, 0.07, 0.24, 0.38, null, 3);
+    box(0, 0.74, 0.22, 0.28, 0.42, 0.26, null, 1);  // head
+    box(0, 0.72, 0.41, 0.14, 0.09, 0.14, BEAK, 1);
+    box(0, 0.63, 0.38, 0.09, 0.10, 0.07, RED, 1);   // wattle
+    box(0, 1.00, 0.22, 0.07, 0.12, 0.24, RED, 1);   // comb
+    for (const m of [1, -1]) {
+      box(m * 0.145, 0.79, 0.27, 0.02, 0.07, 0.07, INK, 1);
+      box(m * 0.11, 0.11, 0.0, 0.05, 0.22, 0.05, BEAK);
+      box(m * 0.11, 0.015, 0.06, 0.12, 0.03, 0.16, BEAK);
+    }
+    return new Float32Array(out);
+  }
+
+  // ---------- formations: [x, y, z, yaw, size, r, g, b] for every bird ----------
+  function sculpt(inside, colour, count, ease) {
+    // find the lattice spacing that fits the count, then thin the hidden middle
+    let lo = 0.1, hi = 1, best = [], step = 0;
+    const fill = s => {
+      const pts = [];
+      for (let y = s / 2; y < 9; y += s) for (let x = -4 + s / 2; x < 4; x += s) for (let z = -4 + s / 2; z < 4; z += s) if (inside(x, y, z)) pts.push([x, y, z]);
+      return pts;
+    };
+    const shell = (pts, s) => pts.filter(([x, y, z]) => !(inside(x + s, y, z) && inside(x - s, y, z) && inside(x, y + s, z) && inside(x, y - s, z) && inside(x, y, z + s) && inside(x, y, z - s)));
+    for (let k = 0; k < 16; k++) {
+      const s = (lo + hi) / 2, skin = shell(fill(s), s);
+      if (skin.length <= count) { hi = s; best = skin; step = s; } else lo = s;
+    }
+    const keep = new Set(best.map(String)), core = fill(step).filter(p => !keep.has(String(p)));
+    while (best.length < count && core.length) best.push(core.splice(Math.floor(rnd() * core.length), 1)[0]);
+    while (best.length < count) best.push(best[Math.floor(rnd() * best.length)].slice());
+    return best.map(p => [...p, (rnd() - 0.5) * ease, step * 1.22, ...colour(...p)]);
+  }
+  const ball = (x, y, z, cx, cy, cz, a, b, c) => ((x - cx) / a) ** 2 + ((y - cy) / b) ** 2 + ((z - cz) / c) ** 2 < 1;
+
+  function shapes() {
+    const field = [];
+    for (let k = 0; k < N; k++) {
+      const r = 0.42 * Math.sqrt(k + 1.5) + (rnd() - 0.5) * 0.2, a = k * 2.399963, q = rnd();
+      field.push([Math.cos(a) * r, 0, Math.sin(a) * r, rnd() * TAU, 0.62, ...(q < 0.78 ? WHITE : q < 0.9 ? CREAM : q < 0.97 ? BROWN : INK)]);
+    }
+    const head = (x, y, z) => ball(x, y, z, 0, 5.0, 1.15, 0.95, 1.2, 0.98);
+    const comb = (x, y, z) => Math.abs(x) < 0.26 && (ball(x, y, z, 0, 6.35, 1.7, 1, 0.5, 0.42) || ball(x, y, z, 0, 6.5, 1.05, 1, 0.62, 0.45) || ball(x, y, z, 0, 6.2, 0.4, 1, 0.5, 0.4));
+    const beak = (x, y, z) => Math.abs(x) < 0.42 - (z - 2) * 0.35 && z > 1.95 && z < 2.95 && Math.abs(y - 4.95) < 0.36 - (z - 2) * 0.22;
+    const wattle = (x, y, z) => ball(x, y, z, 0, 4.2, 2.15, 0.3, 0.5, 0.3);
+    const legs = (x, y, z) => Math.abs(Math.abs(x) - 0.6) < 0.2 && ((y < 1.1 && Math.abs(z) < 0.2) || (y < 0.28 && z > -0.3 && z < 0.95));
+    const eye = (x, y, z) => Math.abs(x) > 0.58 && ball(x, y, z, 0, 5.25, 1.65, 2, 0.3, 0.3) && head(x, y, z);
+    const wing = (x, y, z) => Math.abs(x) > 1.2 && ball(x, y, z, 0, 2.6, -0.35, 2, 0.85, 1.25);
+    const body = (x, y, z) => ball(x, y, z, 0, 2.55, -0.1, 1.55, 1.55, 1.95) || ball(x, y, z, 0, 3.75, 0.8, 1.02, 1.25, 1.05) || ball(x, y, z, 0, 3.7, -1.85, 0.75, 1.15, 0.75);
+    const giant = sculpt((x, y, z) => body(x, y, z) || head(x, y, z) || comb(x, y, z) || beak(x, y, z) || wattle(x, y, z) || legs(x, y, z),
+      (x, y, z) => eye(x, y, z) ? INK : comb(x, y, z) || wattle(x, y, z) ? RED : beak(x, y, z) || legs(x, y, z) ? BEAK : wing(x, y, z) ? CREAM : WHITE, N, 0.5);
+
+    const block = [];
+    for (let k = 0; k < N; k++) {
+      const x = k % 10, y = Math.floor(k / 100), z = Math.floor(k / 10) % 10;
+      block.push([(x - 4.5) * 0.62, y * 0.62 + 0.15, (z - 4.5) * 0.62, 0, 0.5, ...WHITE]);
+    }
+
+    const tube = (x, y, z) => { const r = Math.hypot(x, z), w = y < 4.6 ? 1.05 : 1.05 * Math.sqrt(Math.max(0, 1 - ((y - 4.6) / 2.6) ** 2)); return y > 1.1 && y < 7.2 && r < w; };
+    const fin = (x, y, z) => y > 0.45 && y < 2.9 && ((Math.abs(x) < 0.2 && Math.abs(z) > 0.9 && Math.abs(z) < 2.1 - (y - 0.5) * 0.5) || (Math.abs(z) < 0.2 && Math.abs(x) > 0.9 && Math.abs(x) < 2.1 - (y - 0.5) * 0.5));
+    const bell = (x, y, z) => y > 0.6 && y <= 1.1 && Math.hypot(x, z) < 0.72;
+    const rocket = sculpt((x, y, z) => tube(x, y, z) || fin(x, y, z) || bell(x, y, z),
+      (x, y, z) => fin(x, y, z) ? RED : y > 5.5 ? RED : bell(x, y, z) ? INK : z > 0.4 && Math.hypot(x, y - 4.3) < 0.52 ? BLUE : Math.abs(y - 2.9) < 0.22 ? RED : WHITE, 800, 0.4);
+    while (rocket.length < N) { // the rest are exhaust: size is negative as a marker
+      const a = rnd() * TAU, r = rnd() * 0.6;
+      rocket.push([Math.cos(a) * r, 0.3, Math.sin(a) * r, rnd() * TAU, -0.42, ...(rnd() < 0.5 ? BEAK : rnd() < 0.5 ? RED : WHITE)]);
+    }
+    // Shuffle so neighbours in one shape scatter in the next. The block keeps its order, as bird numbers.
+    const mix = list => { for (let k = list.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [list[k], list[j]] = [list[j], list[k]]; } return list; };
+    return { field, giant: mix(giant), block, rocket: mix(rocket) };
+  }
+
+  const VS = `#version 300 es
+precision highp float;
+layout(location=0)in vec3 P;layout(location=1)in vec3 No;layout(location=2)in vec3 C;layout(location=3)in float part;
+layout(location=4)in vec4 A;layout(location=5)in vec4 A2;layout(location=6)in vec4 B;layout(location=7)in vec4 B2;
+uniform mat4 M;uniform float t,k,lift,shadow,pick,busy;out vec3 n,c;out float hi,fade;
+float h(float v){return fract(sin(v*91.17)*43758.5);}
+void main(){float id=float(gl_InstanceID),r=h(id+1.);
+ float q=clamp(k*1.7-r*.7,0.,1.);q=q*q*(3.-2.*q);float air=sin(q*3.14159);
+ vec3 p=mix(A.xyz,B.xyz,q);float yaw=mix(A.w,B.w,q)+air*6.*(r-.5),s=mix(abs(A2.x),abs(B2.x),q);
+ p.y+=air*(1.+r*2.2);p.xz+=air*vec2(sin(id),cos(id))*1.3;
+ float ex=(A2.x<0.?1.-q:0.)+(B2.x<0.?q:0.);float tum=0.;
+ float rise=lift*lift*.9;
+ if(ex>.01&&lift>0.){float w=fract(t*1.4+r);p.y=mix(p.y,.4-w*(2.+lift*3.),ex);p.xz*=1.+w*3.2*ex;tum=(t*9.+r*6.)*ex;s*=1.-w*.55;}
+ p.y+=rise;
+ float idle=(1.-air)*busy;float peck=max(0.,sin(t*(1.5+r)+r*40.)-.72)*3.*idle;
+ vec3 v=P;
+ if(part>.5&&part<1.5){float a=peck*.9;vec2 o=v.yz-vec2(.58,.14);v.yz=vec2(.58,.14)+vec2(o.x*cos(a)-o.y*sin(a),o.x*sin(a)+o.y*cos(a));}
+ float flap=(air+ex*step(.01,lift))*(.6+.6*sin(t*26.+r*9.));
+ if(part>1.5){float m=part<2.5?1.:-1.;v.x+=m*flap*.22;v.y+=flap*.16;}
+ vec3 nn=No;
+ if(tum!=0.){float a=tum;v.y-=.45;v.yz=mat2(cos(a),sin(a),-sin(a),cos(a))*v.yz;v.y+=.45;nn.yz=mat2(cos(a),sin(a),-sin(a),cos(a))*nn.yz;}
+ float y=yaw;mat2 R=mat2(cos(y),-sin(y),sin(y),cos(y));v.xz=R*v.xz;nn.xz=R*nn.xz;
+ hi=abs(id-pick)<.5?1.:0.;s*=1.+hi*.35;fade=0.;
+ if(shadow>.5){fade=clamp(1.-p.y*.55,0.,1.);p=vec3(p.x-.12*s,.004,p.z-.1*s)+vec3(P.x*1.7*s,0.,P.z*1.35*s);if(fade<.02)p=vec3(0,-99,0);}
+ else p+=v*s;
+ n=nn;c=C.x<0.?mix(A2.yzw,B2.yzw,q):C;gl_Position=M*vec4(p,1);}`;
+  const FS = `#version 300 es
+precision highp float;in vec3 n,c;in float hi,fade;out vec4 o;uniform vec3 ground;uniform float shadow;
+void main(){if(shadow>.5){o=vec4(mix(ground,ground*vec3(.80,.70,.62),fade),1);return;}
+ vec3 m=normalize(n);float l=max(dot(m,normalize(vec3(-.45,.75,.55))),0.);
+ vec3 s=c*mix(mix(ground*.5+.2,vec3(.84,.80,.84),.6),vec3(1.06),smoothstep(.05,.8,l));
+ o=vec4(mix(s,vec3(1.,.86,.2),hi*.75),1);}`;
+
+  const dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+  const cross = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+  const unit = p => { const l = Math.hypot(...p) || 1; return p.map(k => k / l); };
+
+  function create(canvas) {
+    const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+    if (!gl) return null;
+    const bird = chicken(), forms = shapes(), names = Object.keys(forms);
+    let prog, u, vaos, lost = false;
+    function init() {
+      prog = gl.createProgram();
+      for (const [type, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src); gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(sh));
+        gl.attachShader(prog, sh);
+      }
+      gl.linkProgram(prog);
+      u = Object.fromEntries(['M', 't', 'k', 'lift', 'shadow', 'pick', 'busy', 'ground'].map(k => [k, gl.getUniformLocation(prog, k)]));
+      const birdBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, birdBuf); gl.bufferData(gl.ARRAY_BUFFER, bird, gl.STATIC_DRAW);
+      const bufs = {};
+      for (const name of names) {
+        bufs[name] = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, bufs[name]);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(forms[name].flat()), gl.STATIC_DRAW);
+      }
+      vaos = {};
+      for (const a of names) for (const b of names) {
+        const vao = vaos[a + b] = gl.createVertexArray();
+        gl.bindVertexArray(vao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, birdBuf);
+        [[0, 3, 0], [1, 3, 12], [2, 3, 24], [3, 1, 36]].forEach(([k, n, off]) => { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k, n, gl.FLOAT, false, 40, off); });
+        [[a, 4], [b, 6]].forEach(([name, k]) => {
+          gl.bindBuffer(gl.ARRAY_BUFFER, bufs[name]);
+          for (const j of [0, 1]) { gl.enableVertexAttribArray(k + j); gl.vertexAttribPointer(k + j, 4, gl.FLOAT, false, 32, j * 16); gl.vertexAttribDivisor(k + j, 1); }
+        });
+      }
+    }
+    init();
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; });
+    canvas.addEventListener('webglcontextrestored', () => { init(); lost = false; });
+
+    const state = { from: 'field', to: 'field', k: 1, lift: 0, yaw: 0.5, pitch: 0.2, dist: 13, look: 3, x: 0, y: 0, ground: [1, 0.76, 0.1], pick: -1 };
+    let M = new Float32Array(16);
+    function go(name) {
+      if (name === state.to) return;
+      // Turning back mid-flight retraces the path; anything else starts from the nearer shape.
+      if (name === state.from) { [state.from, state.to] = [state.to, state.from]; state.k = 1 - state.k; } else { if (state.k > 0.5) state.from = state.to; state.to = name; state.k = 0; }
+    }
+    function draw(t) {
+      if (lost) return;
+      const dpr = Math.min(devicePixelRatio || 1, 2), w = Math.max(1, Math.round(canvas.clientWidth * dpr)), h = Math.max(1, Math.round(canvas.clientHeight * dpr));
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      gl.viewport(0, 0, w, h);
+      gl.clearColor(...state.ground, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      const ty = 0.36, tx = ty * w / h, target = [0, state.look, 0], { yaw, pitch, dist } = state;
+      const E = [Math.sin(yaw) * Math.cos(pitch) * dist, target[1] + Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist];
+      const F = unit(E.map((v, k) => target[k] - v)), R = unit(cross(F, [0, 1, 0])), U = cross(R, F), near = 0.1, far = 90;
+      const a = (far + near) / (near - far), b = 2 * far * near / (near - far), row = (v, s) => [v[0] * s, v[1] * s, v[2] * s, -dot(v, E) * s];
+      const X = row(R, 1 / tx), Y = row(U, 1 / ty), Z = row(F, -a), W = row(F, 1);
+      Z[3] += b;
+      for (let k = 0; k < 4; k++) { X[k] += W[k] * state.x; Y[k] += W[k] * state.y; M[k * 4] = X[k]; M[k * 4 + 1] = Y[k]; M[k * 4 + 2] = Z[k]; M[k * 4 + 3] = W[k]; }
+      gl.useProgram(prog);
+      gl.bindVertexArray(vaos[state.from + state.to]);
+      gl.uniformMatrix4fv(u.M, false, M);
+      gl.uniform1f(u.t, t); gl.uniform1f(u.k, state.k); gl.uniform1f(u.lift, state.lift); gl.uniform1f(u.pick, state.pick);
+      gl.uniform1f(u.busy, (state.from === 'field' ? 1 - state.k : 0) + (state.to === 'field' ? state.k : 0) + 0.25);
+      gl.uniform3fv(u.ground, state.ground);
+      gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendEquation(gl.MIN); // shadows never stack up
+      gl.uniform1f(u.shadow, 1);
+      gl.drawArraysInstanced(gl.TRIANGLES, 24, 12, N);
+      gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST);
+      gl.uniform1f(u.shadow, 0);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, bird.length / 10, N);
+    }
+    /** Which bird is under the pointer? Only answered once the flock has settled. */
+    function at(px, py) {
+      if (state.k < 1 || state.lift) return -1;
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      let best = -1, depth = 1e9;
+      forms[state.to].forEach(([x, y, z, , s], i) => {
+        y += Math.abs(s) * 0.55;
+        const q = [0, 1, 3].map(r => M[r] * x + M[r + 4] * y + M[r + 8] * z + M[r + 12]);
+        const sx = (q[0] / q[2] + 1) / 2 * w, sy = (1 - q[1] / q[2]) / 2 * h, reach = Math.abs(s) * 0.5 * h / (2 * 0.36 * q[2]);
+        if (Math.hypot(sx - px, sy - py) < reach && q[2] < depth) { depth = q[2]; best = i; }
+      });
+      return best;
+    }
+    return { state, go, draw, at };
+  }
+  self.Flock = { create, N };
+})();
+</script>
+<script>
+/* An original pixel-art hen generator. 32 x 32, drawn from a handful of traits. */
+(function (root) {
+  'use strict';
+  const TRAITS = {
+    breed: { label: 'Feathers', options: { White: ['#fffaf0', '#e5d5bd'], Golden: ['#f0a52e', '#c4771a'], Rust: ['#b4532a', '#85371a'], Midnight: ['#3b3346', '#251f30'], Silver: ['#c9d2dc', '#97a4b5'], Pink: ['#ff9fb4', '#e36f8b'] } },
+    head: { label: 'On the head', options: { Comb: 1, Mohawk: 1, Helmet: 1, Crown: 1, Headset: 1, Shell: 1 } },
+    eyes: { label: 'Eyes', options: { Calm: 1, Wide: 1, Shades: 1, Laser: 1, Sleepy: 1, Monocle: 1 } },
+    extra: { label: 'Around the neck', options: { Nothing: 1, Scarf: 1, Chain: 1, Bandana: 1, Medal: 1 } },
+    back: { label: 'Background', options: { Yolk: '#ffc21a', Barn: '#e5371b', Litecoin: '#3565b8', Grass: '#4d9a4a', Shell: '#f6e7cf', Ink: '#2a1a12' } },
+  };
+  const keys = Object.keys(TRAITS), list = k => Object.keys(TRAITS[k].options);
+  function hash(text) { let h = 2166136261; for (const c of text) h = Math.imul(h ^ c.codePointAt(0), 16777619); return h >>> 0; }
+  function fromSeed(text) {
+    let h = hash(text);
+    return Object.fromEntries(keys.map(k => { h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; const o = list(k); return [k, o[(h >>> 8) % o.length]]; }));
+  }
+  const random = () => fromSeed(String(Math.random()));
+
+  function draw(canvas, t, size = 32) {
+    const s = Math.floor(size / 32);
+    canvas.width = canvas.height = s * 32;
+    const g = canvas.getContext('2d');
+    const r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x * s, y * s, w * s, h * s); };
+    const [main, dark] = TRAITS.breed.options[t.breed], bg = TRAITS.back.options[t.back], ink = '#20140e', red = t.back === 'Barn' ? '#8f1508' : '#e5371b', beak = '#ff9a1f', gold = '#ffd23e';
+    r(0, 0, 32, 32, bg);
+    // body
+    r(7, 22, 18, 10, main); r(5, 25, 2, 7, main); r(25, 25, 2, 7, main); r(7, 28, 3, 4, dark); r(22, 28, 3, 4, dark);
+    for (const [x, y] of [[13, 29], [18, 29], [15, 31], [20, 31], [11, 31]]) r(x, y, 2, 1, dark);
+    // head
+    r(10, 8, 12, 15, main); r(9, 10, 14, 11, main); r(9, 19, 2, 2, dark); r(21, 19, 2, 2, dark); r(10, 21, 12, 1, dark);
+    // headwear
+    if (t.head === 'Comb') { r(12, 5, 2, 4, red); r(15, 3, 2, 6, red); r(18, 5, 2, 4, red); r(12, 7, 8, 1, red); }
+    if (t.head === 'Mohawk') for (let k = 0; k < 5; k++) r(11 + k * 2, 4 - (k % 2) * 2, 2, 5 + (k % 2) * 2, k % 2 ? gold : red);
+    if (t.head === 'Helmet') { r(9, 5, 14, 5, '#f4f6fa'); r(11, 3, 10, 2, '#f4f6fa'); r(8, 8, 2, 11, '#dfe5ee'); r(22, 8, 2, 11, '#dfe5ee'); r(15, 3, 2, 6, red); }
+    if (t.head === 'Crown') { r(10, 5, 12, 4, gold); r(10, 2, 2, 3, gold); r(15, 1, 2, 4, gold); r(20, 2, 2, 3, gold); r(15, 6, 2, 2, red); r(11, 6, 1, 2, '#3565b8'); r(20, 6, 1, 2, '#3565b8'); }
+    if (t.head === 'Headset') { r(10, 5, 12, 2, ink); r(8, 6, 2, 6, ink); r(22, 6, 2, 6, ink); r(7, 12, 3, 5, '#3565b8'); r(22, 12, 3, 5, '#3565b8'); r(13, 7, 2, 1, red); r(16, 7, 2, 1, red); }
+    if (t.head === 'Shell') { r(9, 4, 14, 5, '#fff6e4'); r(11, 2, 10, 2, '#fff6e4'); for (const x of [9, 13, 17, 21]) r(x, 9, 2, 1, '#fff6e4'); r(12, 4, 3, 1, '#e8d6b6'); }
+    // eyes
+    const eye = (x, y, w, h) => { r(x, y, w, h, ink); r(x, y, 1, 1, '#fff'); };
+    if (t.eyes === 'Calm') { eye(11, 13, 2, 3); eye(19, 13, 2, 3); }
+    if (t.eyes === 'Wide') { r(10, 12, 4, 4, '#fff'); r(18, 12, 4, 4, '#fff'); r(12, 13, 2, 2, ink); r(18, 13, 2, 2, ink); }
+    if (t.eyes === 'Shades') { r(9, 12, 14, 1, ink); r(10, 12, 5, 4, ink); r(17, 12, 5, 4, ink); r(11, 13, 1, 1, '#fff'); r(18, 13, 1, 1, '#fff'); }
+    if (t.eyes === 'Laser') { r(0, 13, 13, 2, '#ff3b5c'); r(19, 13, 13, 2, '#ff3b5c'); r(10, 12, 4, 4, '#ff3b5c'); r(18, 12, 4, 4, '#ff3b5c'); r(11, 13, 2, 2, '#fff'); r(19, 13, 2, 2, '#fff'); }
+    if (t.eyes === 'Sleepy') { r(10, 14, 4, 1, ink); r(18, 14, 4, 1, ink); r(11, 15, 2, 1, dark); r(19, 15, 2, 1, dark); }
+    if (t.eyes === 'Monocle') { eye(11, 13, 2, 3); r(17, 11, 6, 6, gold); r(18, 12, 4, 4, '#fff'); r(19, 13, 2, 2, ink); r(22, 17, 1, 5, gold); }
+    // beak
+    r(14, 15, 4, 2, beak); r(13, 16, 6, 2, beak); r(14, 18, 4, 1, '#d9720b'); r(14, 19, 1, 3, red); r(17, 19, 1, 3, red); r(15, 19, 2, 2, red);
+    // neck
+    if (t.extra === 'Scarf') { r(8, 22, 16, 3, '#3565b8'); r(19, 25, 3, 5, '#3565b8'); r(10, 22, 2, 3, '#fff'); r(16, 22, 2, 3, '#fff'); }
+    if (t.extra === 'Chain') { for (let k = 0; k < 7; k++) r(9 + k * 2, 22 + [0, 1, 2, 3, 2, 1, 0][k], 2, 1, gold); r(14, 26, 4, 4, gold); r(15, 27, 2, 2, '#c98a00'); }
+    if (t.extra === 'Bandana') { r(9, 22, 14, 2, red); r(11, 24, 10, 1, red); r(13, 25, 6, 1, red); r(15, 26, 2, 1, red); r(12, 22, 1, 1, '#fff'); r(19, 22, 1, 1, '#fff'); r(15, 24, 1, 1, '#fff'); }
+    if (t.extra === 'Medal') { r(11, 22, 2, 3, '#3565b8'); r(19, 22, 2, 3, '#3565b8'); r(13, 25, 2, 1, '#3565b8'); r(17, 25, 2, 1, '#3565b8'); r(14, 26, 4, 4, gold); r(15, 27, 2, 2, '#fff'); }
+    return canvas;
+  }
+  const FEATHERS = { White: 'Classic', Golden: 'Golden', Rust: 'Rusty', Midnight: 'Midnight', Silver: 'Silver', Pink: 'Pink' };
+  const HEADS = { Comb: 'Rooster', Mohawk: 'Rebel', Helmet: 'Pilot', Crown: 'Royal', Headset: 'DJ', Shell: 'Hatchling' };
+  const name = t => `${FEATHERS[t.breed]} ${HEADS[t.head]}`;
+  /** The same username always gets the same hen. */
+  const forUser = user => { const traits = fromSeed('x:' + user.toLowerCase()); return { traits, name: name(traits), number: hash('no:' + user.toLowerCase()) % 1000 + 1 }; };
+  /** Fight stats, 40 to 99. Fixed for each username, so a rematch never changes the result. */
+  const STATS = ['Peck', 'Speed', 'Drama'];
+  const stats = user => STATS.map(s => hash(`${s}:${user.toLowerCase()}:${s}`) % 60 + 40);
+  root.Mascot = { STATS, stats, hash, name, forUser, TRAITS, keys, list, fromSeed, random, draw };
+})(self);
+</script>
+<script>
+/*
+ * Pump.fun's published bonding-curve maths, applied to a coin paired with BAWK.
+ *
+ * A SOL launch starts with 30 virtual SOL against 1,073,000,000 virtual tokens,
+ * and sells 793,100,000 of a 1,000,000,000 supply before it graduates. For a
+ * coin paired with another pump.fun coin, the program sets the starting reserve
+ * so the launch is worth about the same, measured in the paired coin.
+ */
+(function (root) {
+  'use strict';
+  const SUPPLY = 1e9, VIRTUAL = 1073e6, FOR_SALE = 793.1e6, START_SOL = 30, FEE = 0.0125;
+
+  /** bawkInSol: the price of one BAWK in SOL. */
+  function curve(bawkInSol) {
+    const reserve = START_SOL / bawkInSol, K = reserve * VIRTUAL;
+    const full = K / (VIRTUAL - FOR_SALE) - reserve; // BAWK in the curve when it graduates
+    const priceAt = sold => K / (VIRTUAL - sold) ** 2;
+    return {
+      reserve, full, priceAt,
+      fullWithFee: full * (1 + FEE),
+      startCap: priceAt(0) * SUPPLY, endCap: priceAt(FOR_SALE) * SUPPLY,
+      /** Spend `paid` BAWK, fee included, after `sold` tokens have already gone. */
+      buy(paid, sold = 0) {
+        const inCurve = K / (VIRTUAL - sold), net = Math.max(0, paid) / (1 + FEE);
+        const got = Math.min(FOR_SALE - sold, (VIRTUAL - sold) - K / (inCurve + net)), after = sold + got;
+        const spent = (K / (VIRTUAL - after) - inCurve) * (1 + FEE);
+        return { got, sold: after, spent, fee: spent - spent / (1 + FEE), share: got / SUPPLY, price: priceAt(after), cap: priceAt(after) * SUPPLY, done: after >= FOR_SALE - 1 };
+      },
+    };
+  }
+  const api = { curve, SUPPLY, VIRTUAL, FOR_SALE, START_SOL, FEE };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Curve = api;
+})(typeof self !== 'undefined' ? self : globalThis);
+</script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const BAWK = '8J1rJYZN5S3zhFqm19mMY3pB7gW3CjJ3CM6VxczGpump';
+  const HATCH = 'FvsxGkfDWxmABD2d6AAjG6mtxb4B7g9yzoyS7xgbpump'; // this site's own coin
+  const API = `https://api.dexscreener.com/token-pairs/v1/solana/${BAWK}`;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), small = matchMedia('(max-width: 679px)');
+  const framed = self !== top;
+  const make = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+
+  // ---------- numbers ----------
+  const short = n => {
+    if (!isFinite(n)) return 'unknown';
+    for (const [k, s] of [[1e9, 'B'], [1e6, 'M'], [1e3, 'K']]) if (n >= k) return (n / k).toFixed(n / k < 10 ? 2 : n / k < 100 ? 1 : 0) + s;
+    return n >= 1 ? n.toFixed(n < 10 ? 2 : 0) : String(+n.toPrecision(3));
+  };
+  const small$ = n => n >= 0.01 ? '$' + n.toFixed(2) : '$' + n.toFixed(Math.min(12, 2 - Math.floor(Math.log10(n)))); // three significant digits
+  const usd = n => n >= 1 ? '$' + short(n) : n > 0 ? small$(n) : '$0';
+
+  // ---------- market: a dated snapshot first, then live prices ----------
+  const SNAP = Date.UTC(2026, 11, 19, 13, 29);
+  const market = {
+    live: false, at: SNAP, usd: 0.0001807, sol: 0.000003002, cap: 180490,
+    coins: [
+      ['Mr. Bawk', 'mr.bawk', 'D6RsFRHQshEZH5kyGsMx6D6NZrUfjFBHiFp5sTAgpump', 0.008027, 39, 1797628207000],
+      ['BOCK', 'BOCK', 'D1yRYAuLJtG7Gvp6cm2wiDfaTuxYiWhcMgbBupGcpump', 0.007753, 17, 1797629900000],
+      ['BABY BAWK', 'BABY BAWK', 'DQNDiqm8Pxfk9CxRuAzabLrKDsvKWbPPWXXc6hbkpump', 0.004964, 15, 1797633352000],
+      ['KWAB', 'KWAB', 'HkrVpLhcK2kxuDdBrLMTYQPkRFaGtJ9dY6yTBKkqpump', 0.005196, 5, 1797634429000],
+      ['Ordinals', 'ORDINALS', 'DbRUoSpdrEbZDcgawHsZEXeQzcMW8nfmK6nHkRNCpump', 0.004892, 3, 1797633355000],
+      ['Noshi', 'NOSHI', 'AQ4YMatbopYRYx2oMyuTJGfTnFYvd98tccbZ9sH9pump', 0.00433, 3, 1797633272000],
+      ['BOCK', 'BOCK', 'FtUKz2mXnFZmFnvbaXMfMws2igHFCFvs8QK9P3BjSxt4', 0, 0, 1797629906000],
+    ].map(([name, symbol, address, price, trades, born]) => ({ name, symbol, address, price, trades, born })),
+  };
+  const isAddress = s => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s);
+
+  async function refresh() {
+    try {
+      const res = await fetch(API, { signal: AbortSignal.timeout(9000) });
+      if (!res.ok) throw new Error(res.status);
+      const pairs = await res.json();
+      if (!Array.isArray(pairs)) throw new Error('shape');
+      const own = pairs.filter(p => p.baseToken?.address === BAWK && p.quoteToken?.symbol === 'SOL' && +p.priceNative > 0 && +p.priceUsd > 0)
+        .sort((a, b) => (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0))[0];
+      if (!own) throw new Error('no price');
+      const seen = new Set(), coins = [];
+      for (const p of pairs) {
+        const b = p.baseToken;
+        if (p.quoteToken?.address !== BAWK || !b || !isAddress(b.address) || seen.has(b.address)) continue;
+        seen.add(b.address);
+        const h = p.txns?.h24 || {};
+        coins.push({ name: String(b.name || '').slice(0, 40), symbol: String(b.symbol || '').slice(0, 16), address: b.address, price: +p.priceNative || 0, trades: (h.buys || 0) + (h.sells || 0), born: +p.pairCreatedAt || 0 });
+      }
+      Object.assign(market, { live: true, at: Date.now(), usd: +own.priceUsd, sol: +own.priceNative, cap: +own.marketCap || +own.fdv || NaN });
+      if (coins.length) market.coins = coins;
+    } catch { if (market.live && Date.now() - market.at > 300000) market.live = false; }
+    paintMarket();
+  }
+  function ago(ms) {
+    if (!ms) return 'unknown';
+    const h = (Date.now() - ms) / 3.6e6;
+    return h < 1 ? 'under an hour ago' : h < 36 ? `${Math.round(h)} hour${Math.round(h) === 1 ? '' : 's'} ago` : `${Math.round(h / 24)} days ago`;
+  }
+  function paintMarket() {
+    $('sPrice').textContent = small$(market.usd);
+    $('sCap').textContent = usd(market.cap);
+    $('sCoins').textContent = market.coins.length;
+    const when = new Date(market.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const note = market.live ? `Live from DEX Screener, updated ${when}.` : `Saved prices from ${when}. ${framed ? 'Live prices load once the site is online.' : 'Live prices aren’t loading right now.'}`;
+    $('asOf').textContent = note;
+    $('boardNote').textContent = `${note} DEX Screener may not list every coin.`;
+    const list = [...market.coins].sort((a, b) => b.trades - a.trades);
+    $('coins').replaceChildren(...list.map(c => {
+      const row = make('article', undefined, 'coin'), hen = make('canvas'), id = make('div'), link = make('a', 'View', 'button');
+      Mascot.draw(hen, Mascot.fromSeed(c.address), 64);
+      hen.setAttribute('aria-hidden', 'true');
+      id.append(make('b', c.name || c.symbol), make('span', `$${c.symbol}${c.address === HATCH ? ', this site’s own coin' : ''}`));
+      const num = (value, label) => { const d = make('div', undefined, 'num'); d.append(make('em', value), make('span', label)); return d; };
+      link.href = `https://pump.fun/coin/${c.address}`;
+      link.target = '_blank'; link.rel = 'noopener noreferrer';
+      link.setAttribute('aria-label', `View ${c.name} on pump.fun`);
+      row.append(hen, id, num(c.price ? `${short(c.price)} BAWK` : 'No price', 'price'), num(String(c.trades), 'trades in 24 hours'), num(ago(c.born), 'paired'), link);
+      return row;
+    }));
+    update();
+  }
+
+  // ---------- the hen ----------
+  let traits = { breed: 'White', head: 'Helmet', eyes: 'Shades', extra: 'Scarf', back: 'Barn' }, picture = null;
+  const picks = {};
+  for (const k of Mascot.keys) {
+    const label = make('label', Mascot.TRAITS[k].label), select = make('select');
+    select.id = 'trait-' + k;
+    select.append(...Mascot.list(k).map(o => new Option(o)));
+    select.onchange = () => { traits[k] = select.value; picture = null; paintHen(); };
+    label.append(select);
+    $('traits').append(label);
+    picks[k] = select;
+  }
+  function paint(canvas, size) {
+    if (!picture) return Mascot.draw(canvas, traits, size);
+    canvas.width = canvas.height = size;
+    const s = Math.min(picture.width, picture.height);
+    canvas.getContext('2d').drawImage(picture, (picture.width - s) / 2, (picture.height - s) / 2, s, s, 0, 0, size, size);
+    return canvas;
+  }
+  function paintHen() {
+    for (const k of Mascot.keys) picks[k].value = traits[k];
+    paint($('hen'), 512);
+    $('hen').style.imageRendering = $('kitHen').style.imageRendering = picture ? 'auto' : '';
+    save();
+  }
+  $('shuffle').onclick = () => { traits = Mascot.random(); picture = null; paintHen(); };
+  $('upload').onchange = async e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try { picture = await createImageBitmap(file); paintHen(); } catch { $('warn').textContent = 'That picture couldn’t be opened. Try a PNG or JPG.'; }
+  };
+
+  // ---------- which hen are you? ----------
+  const three = n => String(n).padStart(3, '0');
+  function henCard(canvas, traits, title, line, user) {
+    const S = 1080, g = canvas.getContext('2d'), hen = Mascot.draw(make('canvas'), traits, 640);
+    canvas.width = canvas.height = S;
+    g.fillStyle = '#ffc21a'; g.fillRect(0, 0, S, S);
+    g.fillStyle = '#20140e'; g.beginPath(); g.roundRect(211, 61, 658, 658, 40); g.fill();
+    g.save(); g.beginPath(); g.roundRect(220, 70, 640, 640, 32); g.clip(); g.imageSmoothingEnabled = false; g.drawImage(hen, 220, 70); g.restore();
+    const put = (s, y, size, font, colour) => {
+      g.font = `${font.replace('SIZE', size + 'px')}`;
+      const w = g.measureText(s).width;
+      if (w > 980) g.font = font.replace('SIZE', size * 980 / w + 'px');
+      g.textAlign = 'center'; g.fillStyle = colour; g.fillText(s, 540, y);
+    };
+    put(title, 866, 148, '900 SIZE "Big Shoulders", sans-serif', '#20140e');
+    put(line, 934, 46, '700 SIZE "Instrument Sans", sans-serif', '#a3200c');
+    put(user, 1024, 36, '700 SIZE "Instrument Sans", sans-serif', '#20140e');
+  }
+  const host = /^(localhost|127\.|$)|claude/.test(location.hostname) ? 'hatchery.website' : location.host;
+  let mine = null, hatching = 0;
+  const blankCard = () => { if (!mine) henCard($('henCard'), { breed: 'White', head: 'Shell', eyes: 'Sleepy', extra: 'Nothing', back: 'Litecoin' }, 'Your hen is asleep', 'Type your username to wake it', host); };
+  function readHandle(text) {
+    const m = /^(?:https?:\/\/)?(?:www\.)?(?:x|twitter)\.com\/(\w+)/i.exec(text.trim());
+    return (m ? m[1] : text.trim().replace(/^@/, ''));
+  }
+  function showHen(user) {
+    const h = Mascot.forUser(user);
+    mine = { ...h, user };
+    henCard($('henCard'), h.traits, h.name, `Hen No. ${three(h.number)} of 1,000`, `@${user}  ·  ${host}`);
+    $('henCard').setAttribute('aria-label', `@${user} is ${h.name}, hen number ${h.number} of 1,000`);
+    $('henSay').textContent = `@${user} is ${h.name}, No. ${three(h.number)}`;
+    $('henShare').href = 'https://x.com/intent/post?text=' + encodeURIComponent(`I’m ${h.name}, hen No. ${three(h.number)} of 1,000. 🐔🚀\n\nWhich hen are you?\n`) + '&url=' + encodeURIComponent(`https://${host}/#you`);
+    $('henActions').hidden = false;
+    $('henSave').hidden = framed;
+  }
+  $('henForm').onsubmit = e => {
+    e.preventDefault();
+    const user = readHandle($('handle').value);
+    clearInterval(hatching);
+    $('henActions').hidden = true;
+    if (!/^\w{1,15}$/.test(user)) { $('henSay').textContent = 'That isn’t an X username. Use letters, numbers and _ only.'; return; }
+    if (calm.matches) return showHen(user);
+    $('henSay').textContent = 'Hatching…';
+    let n = 0;
+    const spin = () => { if (n++ < 9) { const t = Mascot.random(); henCard($('henCard'), t, '???', 'Hatching…', `@${user}`); } else { clearInterval(hatching); showHen(user); } };
+    spin();
+    hatching = setInterval(spin, 110);
+    if (small.matches) $('henCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  $('henUse').onclick = () => { traits = { ...mine.traits }; picture = null; paintHen(); $('launch').scrollIntoView(); };
+  $('henSave').onclick = () => $('henCard').toBlob(b => download(b, `hen-${mine.user}.png`));
+  // ---------- hen fight ----------
+  const shareLink = (text, spot) => 'https://x.com/intent/post?text=' + encodeURIComponent(text + '\n') + '&url=' + encodeURIComponent(`https://${host}/#${spot}`);
+  let bout = null;
+  function drawFight() {
+    const c = $('fightCard'), g = c.getContext('2d');
+    c.width = 1080; c.height = 800;
+    g.fillStyle = '#d42c12'; g.fillRect(0, 0, 1080, 800);
+    g.fillStyle = '#24519f'; g.beginPath(); g.moveTo(590, 0); g.lineTo(1080, 0); g.lineTo(1080, 800); g.lineTo(490, 800); g.fill();
+    const put = (s, x, y, size, colour, max = 470, font = '900 SIZE "Big Shoulders", sans-serif') => {
+      g.font = font.replace('SIZE', size + 'px');
+      const w = g.measureText(s).width;
+      if (w > max) g.font = font.replace('SIZE', size * max / w + 'px');
+      g.textAlign = 'center'; g.fillStyle = colour; g.fillText(s, x, y);
+    };
+    const two = bout ? bout.hens : [{ traits: { breed: 'White', head: 'Helmet', eyes: 'Shades', extra: 'Scarf', back: 'Yolk' }, name: 'You' }, { traits: { breed: 'Midnight', head: 'Mohawk', eyes: 'Laser', extra: 'Chain', back: 'Yolk' }, name: 'Your friend' }];
+    two.forEach((h, k) => {
+      const x = k ? 815 : 265, hen = Mascot.draw(make('canvas'), h.traits, 320), won = bout && bout.win === k;
+      g.fillStyle = won ? '#fffaf0' : '#20140e'; g.beginPath(); g.roundRect(x - 170, 40, 340, 340, 26); g.fill();
+      g.imageSmoothingEnabled = false; g.globalAlpha = bout && bout.win === 1 - k ? 0.55 : 1; g.drawImage(hen, x - 160, 50); g.globalAlpha = 1;
+      put(h.name, x, 448, 64, '#fff');
+      if (h.user) put('@' + h.user, x, 490, 30, '#fff', 470, '700 SIZE "Instrument Sans", sans-serif');
+      if (won) { g.fillStyle = '#ffc21a'; g.beginPath(); g.roundRect(x - 110, 12, 220, 56, 14); g.fill(); put('Winner', x, 57, 50, '#20140e'); }
+    });
+    if (!bout) put('vs', 540, 250, 130, '#ffc21a');
+    if (bout) Mascot.STATS.forEach((s, r) => {
+      const y = 560 + r * 70, [a, b] = [bout.stats[0][r], bout.stats[1][r]];
+      g.fillStyle = '#20140e66'; g.beginPath(); g.roundRect(40, y - 40, 1000, 56, 12); g.fill();
+      put(s, 540, y, 44, '#fff');
+      put(String(a), 265, y, 46, a > b ? '#ffd65e' : '#fff'); put(String(b), 815, y, 46, b > a ? '#ffd65e' : '#fff');
+    });
+    put(host, 540, 776, 30, '#fff', 900, '700 SIZE "Instrument Sans", sans-serif');
+  }
+  $('fightForm').onsubmit = e => {
+    e.preventDefault();
+    const users = [readHandle($('f1').value), readHandle($('f2').value)];
+    $('fightActions').hidden = true;
+    if (!users.every(u => /^\w{1,15}$/.test(u))) { $('fightSay').textContent = 'Type two X usernames to start.'; return; }
+    if (users[0].toLowerCase() === users[1].toLowerCase()) { $('fightSay').textContent = 'A hen can’t fight herself. Pick someone else.'; return; }
+    const st = users.map(Mascot.stats), won = k => st[k].filter((v, r) => v > st[1 - k][r]).length, score = [won(0), won(1)];
+    const win = score[0] === score[1] ? -1 : score[0] > score[1] ? 0 : 1;
+    bout = { hens: users.map(u => ({ ...Mascot.forUser(u), user: u })), stats: st, win };
+    const say = win < 0 ? `@${users[0]} and @${users[1]} draw` : `@${users[win]} wins ${score[win]}–${score[1 - win]}`;
+    drawFight();
+    $('fightSay').textContent = say;
+    $('fightCard').setAttribute('aria-label', say);
+    $('fightShare').href = shareLink(`Hen fight: @${users[0]} vs @${users[1]} 🐔\n\n${win < 0 ? 'It’s a draw.' : `@${users[win]} wins ${score[win]}–${score[1 - win]}.`} Who wants to go next?`, 'play');
+    $('fightActions').hidden = false;
+    $('fightSave').hidden = framed;
+  };
+  $('fightSave').onclick = () => $('fightCard').toBlob(b => download(b, 'hen-fight.png'));
+
+  // ---------- bawk translator ----------
+  const NOISES = { 1: ['buk', 'bk'], 3: ['bok', 'buk', 'bawk'], 5: ['bawk', 'bok-bok', 'bagawk'], 8: ['ba-GAWK', 'buk-buk-bawk', 'bawk-bawk'] };
+  const toBawk = text => text.replace(/[\p{L}\p{N}’']+/gu, w => {
+    const list = NOISES[w.length < 3 ? 1 : w.length < 5 ? 3 : w.length < 8 ? 5 : 8], out = list[Mascot.hash(w.toLowerCase()) % list.length];
+    return w.length > 1 && w === w.toUpperCase() && /\p{L}/u.test(w) ? out.toUpperCase() : /^\p{Lu}/u.test(w) ? out[0].toUpperCase() + out.slice(1) : out;
+  });
+  function translate() {
+    const text = $('words').value.trim(), out = toBawk(text);
+    $('bawked').textContent = out || 'Bawk?';
+    $('talkShare').href = shareLink(`${out || 'Bawk?'}\n\n(Translated from human 🐔)`, 'play');
+  }
+  $('words').oninput = translate;
+  $('talkCopy').onclick = () => copy($('bawked').textContent, $('talkCopy'));
+  let audio = null, bus = null;
+  $('speak').onclick = () => {
+    audio ||= new (self.AudioContext || self.webkitAudioContext)();
+    audio.resume();
+    if (bus) bus.disconnect(); // start again instead of talking over herself
+    bus = audio.createGain(); bus.gain.value = 0.5; bus.connect(audio.destination);
+    let at = audio.currentTime + 0.05;
+    for (const bit of $('bawked').textContent.split(/[\s-]+/).slice(0, 60)) {
+      if (!/\p{L}/u.test(bit)) continue;
+      const loud = /gawk/i.test(bit), d = loud ? 0.3 : 0.1 + bit.length * 0.012, f = (loud ? 430 : 300) * (0.9 + Mascot.hash(bit + at.toFixed(1)) % 30 / 100);
+      const o = audio.createOscillator(), v = audio.createGain();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(f * 1.15, at); o.frequency.linearRampToValueAtTime(loud ? f * 1.5 : f * 0.85, at + d * 0.5); o.frequency.linearRampToValueAtTime(f * 0.8, at + d);
+      v.gain.setValueAtTime(0, at); v.gain.linearRampToValueAtTime(0.5, at + 0.008); v.gain.setValueAtTime(0.5, at + d * 0.6); v.gain.linearRampToValueAtTime(0, at + d);
+      for (const [hz, q, amount] of [[950, 5, 1.3], [2500, 7, 0.8]]) { const b = audio.createBiquadFilter(), a = audio.createGain(); b.type = 'bandpass'; b.frequency.value = hz; b.Q.value = q; a.gain.value = amount; o.connect(b).connect(a).connect(v); }
+      v.connect(bus); o.start(at); o.stop(at + d + 0.02);
+      at += d + (/[.!?,]$/.test(bit) ? 0.22 : 0.05);
+    }
+  };
+  translate();
+  // ---------- Noshi wallet (Litecoin), view only ----------
+  // Only reads: accounts, balance and inscription count. Nothing here can sign or send.
+  let owner = '', ownerHen = null, asking = false;
+  const noshi = () => self.noshi;
+  const shortAddress = a => `${a.slice(0, 7)}…${a.slice(-5)}`;
+  function walletState(message) {
+    const ready = !!noshi();
+    $('wallet').textContent = owner ? shortAddress(owner) : small.matches ? 'Connect' : 'Connect wallet';
+    $('walletIn').hidden = $('walletOff').hidden = $('walletUse').hidden = !owner;
+    $('walletGo').hidden = !!owner || !ready;
+    $('walletGet').hidden = !!owner || ready;
+    $('walletSay').textContent = message ?? (owner ? 'Connected.' : ready ? 'Connect to see your Litecoin address, its balance and the hen that goes with it.' : 'Noshi wallet wasn’t found. It’s an extension for Chrome on a computer. Install it, then reload this page.');
+  }
+  async function setOwner(address) {
+    owner = typeof address === 'string' && /^[a-zA-Z0-9]{20,110}$/.test(address) ? address : '';
+    walletState();
+    if (!owner) return;
+    const mineNow = owner;
+    ownerHen = Mascot.fromSeed('ltc:' + owner);
+    Mascot.draw($('walletHen'), ownerHen, 256);
+    $('walletName').textContent = Mascot.name(ownerHen);
+    $('walletAddress').textContent = owner;
+    $('walletLtc').textContent = $('walletIns').textContent = 'Loading…';
+    const [bal, ins] = await Promise.allSettled([noshi().getBalance(), noshi().getInscriptions(0, 1)]);
+    if (owner !== mineNow) return; // switched account while loading
+    const total = bal.value?.total, count = ins.value?.total;
+    $('walletLtc').textContent = Number.isFinite(total) ? `${+(total / 1e8).toFixed(8)} LTC` : 'Not available';
+    $('walletIns').textContent = Number.isFinite(count) ? String(count) : 'Not available';
+  }
+  $('wallet').onclick = () => { walletState(); $('walletBox').showModal(); };
+  $('walletClose').onclick = () => $('walletBox').close();
+  $('walletGo').onclick = async () => {
+    if (asking || !noshi()) return;
+    asking = true; $('walletGo').disabled = true;
+    walletState('Check the Noshi pop-up and approve the connection.');
+    try {
+      const [address] = await noshi().requestAccounts() || [];
+      if (address) await setOwner(address); else walletState('Noshi didn’t share an address. Unlock the wallet and try again.');
+    } catch (e) { walletState(e?.code === 4001 ? 'You cancelled the connection. Nothing was shared.' : 'Noshi couldn’t connect. Unlock the wallet and try again.'); }
+    asking = false; $('walletGo').disabled = false;
+  };
+  $('walletOff').onclick = async () => {
+    try { await noshi().disconnect(); } catch { /* already gone */ }
+    owner = '';
+    walletState('Disconnected.');
+  };
+  $('walletUse').onclick = () => { traits = { ...ownerHen }; picture = null; paintHen(); $('walletBox').close(); $('launch').scrollIntoView(); };
+  let hooked = false;
+  async function findWallet() {
+    if (hooked || !noshi()) return;
+    hooked = true;
+    walletState();
+    noshi().on?.('accountsChanged', list => { const next = list?.[0] || ''; if (next !== owner) setOwner(next); });
+    try { const [address] = await noshi().getAccounts() || []; if (address) setOwner(address); } catch { /* locked */ } // no pop-up for returning visitors
+  }
+  walletState();
+  addEventListener('noshi#initialized', findWallet);
+  findWallet();
+  small.addEventListener('change', () => walletState());
+
+  blankCard();
+  drawFight();
+  Promise.all(['900 40px "Big Shoulders"', '700 40px "Instrument Sans"'].map(f => document.fonts.load(f))).then(() => { blankCard(); drawFight(); }, () => {});
+
+  // ---------- form, kept between visits ----------
+  const FIELDS = ['name', 'ticker', 'about', 'web', 'x', 'own', 'crowd'];
+  const START = { name: 'Astro Hen', ticker: 'ASTROHEN', about: 'The first hen in orbit. Made for fun by the BAWK flock.' };
+  function save() { try { localStorage.setItem('hatchery', JSON.stringify({ traits, f: Object.fromEntries(FIELDS.map(k => [k, $(k).value])) })); } catch { /* private mode */ } }
+  (function restore() {
+    for (const k in START) $(k).value = START[k];
+    try {
+      const s = JSON.parse(localStorage.getItem('hatchery'));
+      for (const k of FIELDS) if (typeof s.f[k] === 'string') $(k).value = s.f[k];
+      for (const k of Mascot.keys) if (Mascot.list(k).includes(s.traits[k])) traits[k] = s.traits[k];
+    } catch { /* first visit */ }
+  })();
+
+  // ---------- curve ----------
+  // Sliders are cubic so small buys get most of the travel.
+  const spend = (id, full) => (($(id).value / 100) ** 3) * full;
+  let plan = null;
+  function update() {
+    const c = Curve.curve(market.sol), rate = market.usd * (1 + $('move').value / 100);
+    const own = c.buy(spend('own', c.fullWithFee)), crowd = c.buy(spend('crowd', c.fullWithFee), own.sold);
+    plan = { c, own, crowd, rate };
+    $('ownOut').textContent = own.spent ? `${short(own.spent)} BAWK, ${usd(own.spent * market.usd)}` : 'none';
+    $('crowdOut').textContent = crowd.spent > 1e-6 ? `${short(crowd.spent)} BAWK, ${usd(crowd.spent * market.usd)}` : 'none';
+    const mv = +$('move').value;
+    $('moveOut').textContent = mv ? `${mv > 0 ? 'up' : 'down'} ${Math.abs(mv)}%` : 'no change';
+    const put = own.spent * market.usd, now = own.got * crowd.price * rate;
+    const stat = (label, value, extra) => { const d = make('div'), dd = make('dd', value); if (extra) dd.append(make('small', extra)); d.append(make('dt', label), dd); return d; };
+    $('result').replaceChildren(
+      stat('Your share', (own.share * 100).toFixed(own.share < 0.1 ? 2 : 1) + '%', `${short(own.got)} coins`),
+      stat('Market cap', usd(crowd.cap * rate), `${short(crowd.cap)} BAWK`),
+      stat('Curve sold', Math.floor(crowd.sold / Curve.FOR_SALE * 100) + '%', crowd.done ? 'It graduates' : `${usd(Math.max(0, c.fullWithFee - own.spent - crowd.spent) * market.usd)} more to graduate`));
+    $('warn').textContent = !own.spent ? 'You don’t have to buy any of your own coin.'
+      : `You’d put in ${usd(put)}. At this price your coins are marked at ${usd(now)}, but selling them all at once would bring in less.`;
+    chart(); checks(); save();
+  }
+  function chart() {
+    const svg = $('chart'), W = svg.clientWidth || 500, H = 230, L = 4, R = 8, T = 26, B = 30, { c, own, crowd, rate } = plan;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const X = s => L + s / Curve.FOR_SALE * (W - L - R), Y = s => H - B - (c.priceAt(s) / c.priceAt(Curve.FOR_SALE)) * (H - T - B);
+    const path = (a, b) => Array.from({ length: 61 }, (_, k) => a + (b - a) * k / 60).map(s => `${X(s).toFixed(1)},${Y(s).toFixed(1)}`).join(' L');
+    const area = (a, b) => `M${X(a)},${H - B} L${path(a, b)} L${X(b)},${H - B}Z`;
+    const at = X(crowd.sold), right = at > W * 0.55;
+    svg.innerHTML = `<path d="${area(0, Curve.FOR_SALE)}" fill="#f1e3ca"/><path d="${area(own.sold, crowd.sold)}" fill="#ffc21a"/><path d="${area(0, own.sold)}" fill="#24519f"/>
+      <path d="M${path(0, Curve.FOR_SALE)}" fill="none" stroke="#20140e" stroke-width="3"/><circle cx="${at}" cy="${Y(crowd.sold)}" r="8" fill="#d42c12" stroke="#fffaf0" stroke-width="3"/>
+      <text x="${at + (right ? -15 : 13)}" y="${Math.max(14, Y(crowd.sold) - 13)}" text-anchor="${right ? 'end' : 'start'}" font-weight="700">${usd(crowd.price * rate)} per coin</text>
+      <text x="${L}" y="${H - 8}">Launch</text><text x="${W - R}" y="${H - 8}" text-anchor="end">Graduates</text>`;
+  }
+
+  // ---------- checks ----------
+  const ICON = { ok: ['#1d7a3e', 'M6 11.5l3.2 3.2L16 8'], warn: ['#a45200', 'M11 5.5v7M11 15.4v1.2'], no: ['#b3200a', 'M7 7l8 8M15 7l-8 8'] };
+  const link = s => { if (!s) return true; try { return new URL(s).protocol === 'https:'; } catch { return false; } };
+  function checks() {
+    const name = $('name').value.trim(), tick = $('ticker').value.trim(), about = $('about').value.trim(), all = `${name} ${tick} ${about}`, list = [];
+    const add = (kind, text) => list.push([kind, text]);
+    add(name ? 'ok' : 'no', name ? 'Name is set' : 'Give it a name');
+    add(/^[A-Z0-9]{2,10}$/.test(tick) ? 'ok' : 'no', /^[A-Z0-9]{2,10}$/.test(tick) ? 'Ticker is set' : 'Ticker needs 2 to 10 letters or numbers');
+    const key = s => s.replace(/[^a-z0-9]/gi, '').toUpperCase();
+    const clash = tick && (key(tick) === 'BAWK' || key(tick) === 'HATCH' || market.coins.some(c => key(c.symbol) === key(tick)));
+    add(clash ? 'warn' : 'ok', clash ? `$${tick} is already used. People may mix them up` : 'Ticker is new on this board');
+    add(about.length >= 20 ? 'ok' : 'no', about.length >= 20 ? 'It says what it’s about' : 'Write a sentence about it');
+    if (!link($('web').value.trim()) || !link($('x').value.trim())) add('no', 'Links must start with https://');
+    if (/guarantee|risk.?free|\b\d{2,}x\b|can.?t lose|safe investment|to the moon/i.test(all)) add('warn', 'Remove profit promises. They mislead buyers and can break the law');
+    if (/\bofficial\b|noshi/i.test(all)) add('warn', 'Don’t suggest Noshi Labs or BAWK is behind it unless they are');
+    const share = plan.own.share * 100;
+    add(share > 10 ? 'warn' : 'ok', share > 10 ? `You’d hold ${share.toFixed(0)}% at launch. Buyers often avoid that` : 'Your own share is under 10%');
+    $('checks').replaceChildren(...list.map(([kind, text]) => {
+      const li = make('li');
+      li.innerHTML = `<svg viewBox="0 0 22 22" role="img" aria-label="${{ ok: 'Passed', warn: 'Warning', no: 'To fix' }[kind]}"><circle cx="11" cy="11" r="11" fill="${ICON[kind][0]}"/><path d="${ICON[kind][1]}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+      li.append(make('span', text));
+      return li;
+    }));
+    $('ignite').disabled = list.some(([k]) => k === 'no') || !$('agree').checked;
+  }
+  $('ticker').addEventListener('input', () => { const at = $('ticker').selectionStart; $('ticker').value = $('ticker').value.toUpperCase().replace(/^\$/, ''); $('ticker').setSelectionRange(at, at); });
+  for (const id of [...FIELDS, 'move', 'agree']) $(id).addEventListener('input', update);
+  const ro = new ResizeObserver(() => plan && chart());
+  ro.observe($('chart'));
+
+  // ---------- copying and saving ----------
+  async function copy(text, button) {
+    const was = button.textContent;
+    try { await navigator.clipboard.writeText(text); button.textContent = 'Copied'; } catch { button.textContent = 'Select and copy it'; }
+    setTimeout(() => { button.textContent = was; }, 1500);
+  }
+  for (const b of document.querySelectorAll('.copyCa')) b.onclick = () => copy(HATCH, b.querySelector('span'));
+  $('copyHatch').onclick = () => copy(HATCH, $('copyHatch'));
+  const fileName = () => ($('ticker').value.trim() || 'coin').toLowerCase();
+  function download(blob, name) {
+    const a = make('a');
+    a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  $('savePng').onclick = () => paint(make('canvas'), 1024).toBlob(b => download(b, fileName() + '.png'));
+  $('saveJson').onclick = () => download(new Blob([JSON.stringify({ name: $('name').value.trim(), symbol: $('ticker').value.trim(), description: $('about').value.trim(), website: $('web').value.trim(), twitter: $('x').value.trim(), pairedWith: { symbol: 'BAWK', address: BAWK } }, null, 2)], { type: 'application/json' }), fileName() + '.json');
+  $('savePng').hidden = $('saveJson').hidden = framed;
+
+  function openKit() {
+    const name = $('name').value.trim();
+    $('kitTitle').textContent = name;
+    paint($('kitHen'), 256);
+    const rows = [['Name', name], ['Ticker', $('ticker').value.trim()], ['Description', $('about').value.trim()], ['Website', $('web').value.trim()], ['X link', $('x').value.trim()], ['Pair (BAWK)', BAWK]].filter(r => r[1]);
+    $('fields').replaceChildren(...rows.map(([label, value]) => {
+      const d = make('div'), b = make('button', 'Copy', 'alt');
+      b.onclick = () => copy(value, b);
+      b.setAttribute('aria-label', `Copy ${label}`);
+      d.append(make('span', label), make('output', value), b);
+      return d;
+    }));
+    $('kitNote').textContent = framed ? 'Picture downloads work once the site is online.' : 'If pump.fun doesn’t offer BAWK as a pair when you get there, its rules may have changed. Stop and check before paying anything.';
+    $('kit').showModal();
+  }
+  $('close').onclick = () => $('kit').close();
+
+  // ---------- the flock ----------
+  let flock = null;
+  try { flock = Flock.create($('flock')); } catch (e) { console.error(e); }
+  if (!flock) $('flock').hidden = true;
+  const YOLK = [1, 0.761, 0.102], BLUE = [0.141, 0.318, 0.624], FIRE = [0.91, 0.24, 0.09];
+  let launchAt = null, mouse = [0, 0], opened = false;
+  const started = performance.now();
+
+  $('ignite').onclick = () => {
+    if (!flock || calm.matches) return openKit();
+    launchAt = performance.now();
+    document.body.classList.add('flying');
+    $('flock').style.zIndex = 7;
+    $('count').textContent = ''; $('count').className = '';
+    $('show').hidden = false;
+    $('skip').focus();
+    flock.go('rocket');
+  };
+  function land() {
+    if (launchAt === null) return;
+    launchAt = null;
+    flock.state.lift = 0;
+    document.body.classList.remove('flying');
+    $('flock').style.zIndex = '';
+    $('show').hidden = true;
+    flock.go('field');
+    openKit();
+  }
+  $('skip').onclick = land;
+  addEventListener('keydown', e => { if (e.key === 'Escape' && launchAt !== null) { e.preventDefault(); land(); } });
+  addEventListener('pointermove', e => { mouse = [e.clientX, e.clientY]; }, { passive: true });
+
+  function say(text, word) { if ($('count').textContent !== text) { $('count').textContent = text; $('count').className = word ? 'word' : ''; } }
+  let before = started, snap = true;
+  function step(now) {
+    if (!flock) return;
+    const dt = Math.min(0.1, Math.max(0, now - before) / 1000), t = (now - started) / 1000, s = flock.state;
+    before = now;
+    const H = innerHeight, model = $('model').getBoundingClientRect(), hero = $('top').getBoundingClientRect();
+    const heroOn = hero.bottom > 0, modelOn = model.top < H && model.bottom > 0, fly = launchAt === null ? -1 : (now - launchAt) / 1000;
+    if (fly < 0 && !heroOn && !modelOn && !snap) return; // nothing to see, so don't draw
+    let want;
+    if (fly >= 0) {
+      const up = Math.max(0, fly - 5.2);
+      s.lift = up;
+      want = { yaw: s.yaw + dt * 0.12, pitch: 0.07, dist: small.matches ? 21 : 15, look: 3.6 + Math.min(1.6, up * 0.8), x: 0, y: 0, ground: up > 0 ? FIRE : YOLK };
+      if (fly < 2.1) say('Flock, assemble', true); else if (fly < 5.1) say(String(3 - Math.floor(fly - 2.1))); else say(`$${$('ticker').value.trim()} is up`, true);
+      if (fly > 9.6) return land();
+    } else if (modelOn && !(heroOn && hero.bottom > H / 2)) {
+      flock.go('block');
+      want = { yaw: 0.6 + t * 0.12 + (mouse[0] / innerWidth - 0.5) * 0.4, pitch: 0.3, dist: small.matches ? 27 : 17, look: 3, x: small.matches ? 0 : 0.5, y: small.matches ? 0.46 : -0.03, ground: BLUE };
+    } else {
+      if (t > 0.5 || calm.matches) flock.go('giant');
+      want = { yaw: 0.62 + Math.sin(t * 0.35) * 0.22 + (mouse[0] / innerWidth - 0.5) * 0.35, pitch: 0.12, dist: small.matches ? 30 : 14, look: 3.4, x: small.matches ? 0 : 0.47, y: small.matches ? 0.35 : -0.1, ground: YOLK };
+    }
+    if (calm.matches) { want.yaw = 0.62; s.k = 1; }
+    const near = snap ? 1 : 1 - Math.exp(-4 * dt);
+    for (const k of ['pitch', 'dist', 'look', 'x', 'y']) s[k] += (want[k] - s[k]) * near;
+    s.yaw += Math.atan2(Math.sin(want.yaw - s.yaw), Math.cos(want.yaw - s.yaw)) * (fly >= 0 ? 1 : near);
+    s.ground = s.ground.map((v, k) => v + (want.ground[k] - v) * (snap ? 1 : 1 - Math.exp(-6 * dt)));
+    snap = false;
+    s.k = Math.min(1, s.k + dt / 1.9);
+    flock.draw(calm.matches ? 0 : t);
+    const over = document.elementFromPoint(mouse[0], mouse[1]);
+    const free = fly < 0 && mouse[0] && over && (over.id === 'top' || over.id === 'model');
+    s.pick = free ? flock.at(mouse[0], mouse[1]) : -1;
+    $('tip').hidden = s.pick < 0;
+    if (s.pick >= 0) {
+      $('tip').textContent = `Chicken ${s.pick + 1} of 1,000\nabout 596,000 parameters`;
+      $('tip').style.transform = `translate(${Math.min(mouse[0] + 16, innerWidth - 240)}px, ${mouse[1] + 16}px)`;
+    }
+  }
+  const loop = now => { step(now); if (!self.__hold) requestAnimationFrame(loop); };
+
+  paintHen();
+  paintMarket();
+  refresh();
+  setInterval(() => { if (!document.hidden) refresh(); }, 60000);
+  requestAnimationFrame(loop);
+  self.Hatchery = { step, flock, market, refresh };
+})();
+</script>
 </body>
 </html>
