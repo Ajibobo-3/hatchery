@@ -34,7 +34,7 @@ a { color: inherit; }
 
 #flock { position: fixed; inset: 0; width: 100%; height: 100%; }
 main, footer { position: relative; }
-nav, #you, #play, #launch, #board, #how, footer { opacity: 0.999; } /* keeps some browsers from clipping the canvas behind them */
+nav, #birds, #you, #play, #launch, #board, #how, footer { opacity: 0.999; } /* keeps some browsers from clipping the canvas behind them */
 #tip { position: fixed; z-index: 4; top: 0; left: 0; pointer-events: none; background: var(--ink); color: #fff; padding: 7px 11px; border-radius: 6px; font: 500 14px/1.35 var(--mono); white-space: pre-line; }
 nav { position: sticky; z-index: 5; top: 46px; display: flex; align-items: center; gap: 4px; padding: 6px max(4vw, 10px); background: var(--ink); color: #fff; }
 nav a { padding: 10px 12px; min-height: 44px; text-decoration: none; font-weight: 600; font-size: 15px; white-space: nowrap; }
@@ -86,6 +86,30 @@ dd { font: 600 22px/1.2 var(--mono); letter-spacing: -0.03em; }
 
 #top .second { background: var(--ink); }
 #top .second:hover { background: #452c1e; }
+#birds { background: var(--shell); }
+#birdForm { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 12px; align-items: end; }
+#birdFilters { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
+#birdForm select { padding: 10px 8px; }
+#birdSay { font: 800 27px/1.15 var(--show); min-height: 31px; }
+#birdGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.bird { display: block; min-height: 0; padding: 0; text-align: left; background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: 14px; overflow: hidden; font-weight: 400; }
+.bird:hover { background: #fff; box-shadow: 0 6px 0 var(--ink); transform: translateY(-4px); }
+.frame { position: relative; aspect-ratio: 1; background: #ece2d0; overflow: hidden; }
+.frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+#birdView.frame iframe { pointer-events: auto; }
+.bird > div:last-child { padding: 12px 14px 14px; }
+.bird b { display: block; font: 900 29px/1 var(--show); }
+.bird em { font-style: normal; font-weight: 700; font-size: 13px; padding: 3px 8px; border-radius: 6px; background: #ecdcc2; display: inline-block; margin: 6px 0; }
+.bird em.Rare { background: var(--blue); color: #fff; } .bird em.Legendary { background: var(--yolk); } .bird em.Yours { background: var(--red); color: #fff; margin-left: 5px; }
+.bird span { display: block; font-size: 14px; line-height: 1.35; }
+.pages { align-items: center; gap: 14px; }
+button[aria-pressed="true"] { background: var(--red); }
+#birdBox[open] { display: grid; gap: 14px; }
+#birdView { border-radius: 14px; width: 100%; aspect-ratio: auto; height: min(340px, 40vh); }
+#birdTraits { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 10px 16px; }
+#birdTraits dd { font: 700 17px/1.25 var(--sans); letter-spacing: 0; }
+#birdTraits small { display: block; font-weight: 400; color: var(--soft); font-size: 14px; }
+#birdOwner { font-size: 15px; overflow-wrap: anywhere; }
 #you { background: var(--blue); color: #fff; }
 #you .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 50px; align-items: center; }
 .ask { display: grid; gap: 18px; }
@@ -193,9 +217,11 @@ ol { padding-left: 22px; display: grid; gap: 14px; }
   #caBar code { order: 3; font-size: 13px; width: 100%; }
   html { scroll-padding-top: 60px; }
   nav { gap: 0; position: relative; top: 0; } nav a { padding: 10px 7px; font-size: 14px; } .logo { font-size: 20px; }
-  nav a:nth-child(4), nav a:nth-child(5) { display: none; }
+  nav a:nth-child(n+4) { display: none; }
   nav button { padding: 8px 11px; font-size: 14px; margin-left: 4px; }
   #you .wrap, #play .wrap { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  #birdGrid { grid-template-columns: 1fr 1fr; gap: 12px; } #birdForm { grid-template-columns: minmax(0, 1fr); } #birdFilters { grid-template-columns: 1fr 1fr; }
+  .bird b { font-size: 23px; } .bird > div:last-child { padding: 10px; }
   #walletPick { grid-template-columns: minmax(0, 1fr); }
   #play .wrap { gap: 54px; }
   #fightForm { grid-template-columns: 1fr 1fr; } #fightForm button { grid-column: 1 / -1; }
@@ -225,6 +251,7 @@ ol { padding-left: 22px; display: grid; gap: 14px; }
 
 <nav aria-label="Main">
   <a class="logo" href="#top">The Hatchery</a>
+  <a href="#birds">BAWK birds</a>
   <a href="#you">Your hen</a>
   <a href="#launch">Launch</a>
   <a href="#board">Coins</a>
@@ -250,6 +277,22 @@ ol { padding-left: 22px; display: grid; gap: 14px; }
         <div><dt>Coins paired</dt><dd id="sCoins"></dd></div>
       </dl>
       <p id="asOf" class="small" role="status"></p>
+    </div>
+  </section>
+
+  <section id="birds">
+    <div class="wrap">
+      <h2>Meet the real BAWK chickens</h2>
+      <p>All 1,000 of them, live from Litecoin. Each one carries a piece of the AI model.</p>
+      <form id="birdForm">
+        <label>Find a bird <input id="birdNo" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="1 to 1000"></label>
+        <div id="birdFilters"></div>
+      </form>
+      <div class="row"><button id="birdMine" aria-pressed="false">My birds</button><button id="birdRandom" class="alt">Surprise me</button><button id="birdClear" class="alt">Clear filters</button></div>
+      <p id="birdSay" role="status"></p>
+      <div id="birdGrid"></div>
+      <div class="row pages"><button id="birdPrev">Previous</button><span id="birdPage"></span><button id="birdNext">Next</button></div>
+      <p class="small">Artwork and data by Noshi Labs, loaded from their public Litecoin index. Unofficial viewer. “My birds” needs Noshi wallet.</p>
     </div>
   </section>
 
@@ -392,6 +435,15 @@ ol { padding-left: 22px; display: grid; gap: 14px; }
   </ol>
   <div class="row"><button id="savePng">Download picture</button><button id="saveJson" class="alt">Download details</button><button id="close" class="alt">Back to the pad</button></div>
   <p id="kitNote" class="small"></p>
+</dialog>
+
+<dialog id="birdBox" aria-labelledby="birdTitle">
+  <div id="birdView"></div>
+  <h2 id="birdTitle"></h2>
+  <dl id="birdTraits"></dl>
+  <p id="birdOwner"></p>
+  <div class="row"><button id="birdBack" class="alt">Previous</button><button id="birdFwd" class="alt">Next</button><a id="birdMarket" class="button" target="_blank" rel="noopener noreferrer">See on Chikun Market</a><a id="birdChain" class="button alt" target="_blank" rel="noopener noreferrer">See on Noshi</a><a id="birdShare" class="button alt" target="_blank" rel="noopener noreferrer">Share on X</a><button id="birdClose" class="alt">Close</button></div>
+  <p class="small">You can’t buy or sell here. Prices and trades are on the market’s own site, with your own wallet. Check its address before you sign anything.</p>
 </dialog>
 
 <dialog id="walletBox" aria-labelledby="walletTitle">
@@ -742,6 +794,66 @@ void main(){if(shadow>.5){o=vec4(mix(ground,ground*vec3(.80,.70,.62),fade),1);re
 })(typeof self !== 'undefined' ? self : globalThis);
 </script>
 <script>
+/*
+ * Traits of the 1,000 BAWK chickens, read from their metadata on Litecoin on
+ * 19 December 2026. Four characters per bird, in order from #0001.
+ */
+self.BIRDS = {
+  kinds: [
+    ['Tier', ['Classic', 'Rare', 'Legendary']],
+    ['Plumage', ['Eggshell', 'Corn', 'Silver', 'Cinnamon', 'Charcoal', 'Pistachio', 'Blue jay', 'Kingfisher', 'Pearl', 'Flamingo']],
+    ['Headwear', ['Bare', 'Beanie', 'Headphones', 'Bucket hat', 'Sailor', 'Litecoin cap', 'Cowboy', 'Ball cap', 'Top hat', 'Party cone', 'Crown', 'Halo']],
+    ['Eyes', ['Sleepy', 'Blackout', 'Readers', 'Rose', 'Swim goggles', 'Eye patch', '3D', 'Monocle', 'Pixel', 'Laser', 'Cyclops']],
+    ['Neck', ['Bare', 'Pearls', 'Silver chain', 'Gold chain', 'Bow tie', 'Litecoin pendant', 'Egg pendant']],
+    ['Pattern', ['Solid', 'Halftone', 'Checker', 'Spiral', 'Sunburst', 'Blocks', 'Contour', 'Ribbon', 'Seigaiha', 'Satin', 'Guilloché']],
+    ['Backdrop', ['Yolk', 'Fog', 'Paper', 'Celadon', 'Marine', 'Night', 'Lilac', 'Sand', 'Paprika', 'Pine', 'Olive', 'Cobalt', 'Linen', 'Steel', 'Iris', 'Coral']],
+  ],
+  // The list of inscription ids, itself stored on Litecoin.
+  map: '0339fac890b3390156039a5c24b619f52c2b7945b1b150658b62bfc905c7186ei0',
+  packed:
+    'AAACAeFBEt_CAT-2B-EuJqu2BSwmDoNSANRzAcBAC-OWBUJDAR1gAAxsCYjRCgw8Gd5jArfFB7UkDhEjADnHBn0AABCJG0SlCLQ4' +
+    'AYPPCO6qOxvFCEY7Ep51DwNNAHDDAFM9AG9gG3eIABw3Ad3SAr6sNH0lAQTgAYfiAGv6CScAAaiKAm3EGqPEAck0AzZCAaunNbrF' +
+    'DjZEDatjAY9zArHQADt5BlMYI75vFOTLCxK4ARwQAT3AAFi-EZ7yAAnEAUPTARdABWtiHEtBCe1cAEbhB65HEeIRAAY3AL9gADnF' +
+    'AMVQC7cwA1HKBkw0AKlaAXlxB_npAFt4AQ8RDt-FGEUQCfPrHslTAajkGdQxAD7mAQjXAIxBABChBDsWDNLaARCWArfABP75APFm' +
+    'I70WCkUIBc0HC-taCBowAShxAbmiApQDBtfGAUj4AdzAIhWVBcWVBF9EAPpKAATSAEmQAT5bAGf5BAMoAT5iFWKWJgV4Cma3AH0q' +
+    'CJmpBfGJCYaxAFQGEZMMBPaOA74DBYpyHm_8AUCVA1H1AE2xAeKlBmkQB6zhGDuSA5BQA841F9WdImdiAa0LAG6zANXWBWU7AK1T' +
+    'B-BxC-R7AIpBAGv8DBGjG9MOABP2C-cRChOLAAuwDQkkBc3xAag-AuwHDGqVAhFlG7pDAzkAAuXZBHElCpD2Bng_Bt9XAuczCI_A' +
+    'DnmoAD6dGUwWDL7kAafABDzkBUWQBc0JAa_2ArGhADT5AXdjAu7FGeQJAHAVAFeQBiPnB3QlAWQlCGR5DLoeAleyCqloASehHMfF' +
+    'A3GKAS9aDQkhBBRbAZZdBDHhDXfQBhzhB4A3EFrkGaKyBFgDARBBFiBpBPy0AHLTAUdHAYc5AQrMABrVEZiFGXE-CpJGAGn7Ei8U' +
+    'AsFtBSuSC9NPBhdEARUUByjkARiCJ_MYB_XIANtZADAuAMd_AotoAUMlAi5BA87lCFa0DIEHG7YgCmDGBXi6B3tuCSyJC9R_BRpS' +
+    'AMKRAaxbAKOiD_ryIGwIADZ7BgAmA4jLArJDBc9jAAFiBw1tAG1lAVJBDYnuGkWiCBVvDl7zAKX0Cyy4E80oAVA6AGqdDG1QAa0E' +
+    'AzhQIENzAoehABziB3HhBUF9BCLGAEAXBdSVDULkDNMAAUliJXGtAsOZAZshEVBRAWWwADI-CYSCECIoAeudB5hDBK0DJB6yCH9B' +
+    'AQ5JAhxwCMdxAtl0AECoAy5SAHezDMPzAHAhIiFKCBd1FFOyF2TSCnGyCp0EEV9yAUJ3EMWgAxoZB98zHUDCANEMAaxRAT9OAUzC' +
+    'A9rmClbuAa6yAaVxC9CIDVCkGNaAADkQAgW-AAbqAApaAALAA_gnCft8ARwWBc3yAQi4GqihFKL-CshSAoAXAAFqBYmqAEfXAmgR' +
+    'AmlpAD6YCPxhMgHlA4HkBCTYCK9uAHsTAHOzC_8ZGZxmGDaMFdgmAYqiOak1AIbLE97QAGvwAAFlAPCgArEKGP2SBhKnB3aYB1Im' +
+    'MgKFBFyABAXvDKbdAQ8JC1-ZAK3wGZ58AYEFAFg0AGv4AKkgBXqKFWl_AKRcAOVIANiQAobxINnnACHgAamUCBbIBZomAftlB7aE' +
+    'ArcSC2kzBCNyDHGEHvwZAOT7AALMBa5uAKZlDKmhCnPAADpwEuwrDSjCAQoRGZsRB-7qCEpaAEprAA83De7AAoDABXUHECE6D1Iz' +
+    'AbmkG3eDAHDIBDHuBPfjAmSfAB2kARRyAM72AeNXAGXAAV9ULazNAuywD5vgAF0RA3iRAGqSGHXlAJ8kErdcAVXkBZlwGdQjAphe' +
+    'AoTkADvUAaTGAPumCT0JADspAKBgBXUMCI3AGPxDA6EpABNsCj8SBtybBZuFANPCCi04AOI0A08RAfXtIck8AAFkBzjaAT2oBu3J' +
+    'BhLACi5RDJ3lBF3oEZk3BMZtIRnpAyiFAT3ZCBrhBz0hA4hKCEXfAo9uABACCRn7FCezJ-2IAhRAAhN5CK2aAYfgACMVAwTyCVO8' +
+    'BUI9ASHAB-X2ISeuAKUDBRxSAuUkFMJoCqixCf5BBZpXANqhAVLwBUhUIPYkAoAUDWPsEkMFBTBOAJ8UArclCI26Bj6UCmHmAHZd' +
+    'GezoAXKRAp8TAwNoAUMgAqPYEX9GBHEgClxnARv7ADwiH0UDABcBAGcrAWbjCM2tC7QgA5J-EZk0AAmpADyGANXTGNMLE-30EWEn' +
+    'AjnyCWiOBZVfEAp1AKWyAlTFAdBbBTGkHHSIAUBhDwXoFXczAFHTAH6AAXKVCZJLAZRBBVT0ASDZIEQWABTqAaeBBWXgAbImB9qe' +
+    'BtSHDumwEtNhBZjzCiKhJybWBc_HFtnyDvvRAbt9CHcPCBrwFlgJAoDDAy1bAR1WIU1wABeBAB79EZ65BiGhAYwEFUqMAqMrCEbn' +
+    'BaBZCLDlKORXARmHAxpRBk7yAAtSADcAFEQYA_5WAILGAUJyA7_IG02SCA3XAD16A9vwA3CwABl0AD6ZAO05AasGAKUHAq8sJpGi' +
+    'AmX8AegjANBUCo9wBymZB62dA5V2FH2gBDdsANSmJABpAAAKAy63AYaHAx7mAvRHADAoAHTgAEV4B80zCr4AGjGpC54iAB-sASvD' +
+    'COkkADvgAhFnDHegBkZQAAAnDyhIGdmgCTFYC4KkAuo_AiKTAEFQCnVEA5mABA11DIpFADcDGad2AdpqCgDzAck2CClTBhB4B6xC' +
+    'AKZmAKRaBgWVDBcpGufUDJGNAETEEXIXAR4BArfGAy4NAl5hCFEzAhLAAiFzPCPFCoyHANlwBuN7DJhjDfAnABVbHpO9AT3yBq6G' +
+    'AlYvMz91BZE8CnBcBaEJADPfADkaDRbgGWhFAedwAU11AFCSPS01AMbRCHvgADnLAAWWB8zYAo84Hv2RAd6xCQrXAKDhAntFAEGi' +
+    'AfSWAutUAEXFAae5AntEHOuEAAXeAOdfCaIRA3JnAA_WEg4TFzd2ApCZDzNSAFapGgUOA6pyBSwjBtL9ASWRCXSyAQi5Af7aBjj3' +
+    'BTdlBkj4GZ8mCtAgAJ7zBPtWARJdADWjBneDAdAZA1ioBX9WEKfkGc_yDJ4zAA50ByJTASvJCovcBbJJAHm7ADfiAAGwBz0JMPpc' +
+    'A3mnOaqlATDHAAC7A92WApkoCWsQAtbRAbQqBRg6GdCkANtgAACzF-o0AUSHCjBgAhO8A1oGAEg8BQEpBSzaGdClANU0EIu0CU7j' +
+    'B4ULAVcdBtkiBT6yFLjIA1KxAKGVIykiAQenAQi9AongFI13Ax_VD0y1AYXUAdyuABbAB3dAHayfBIfVAHGnAAC1AJEQBgQWCBxB' +
+    'ADT1DMKAA1BrA7uiGTwjAjMTAWAEAUwRAZT9AK6oAUNzBRj9AOngCCQXAQwlJX9IAz3XEM5kA06SD5vCABQHEXNoAB2YBGFRDHC0' +
+    'AJ-EKL3OErRzBQ9BDGhBA-87ADpzAeroB-HcACPEFgpXACaAIES4EDRpB-IZBWaaBWCsE-hxACKQCsWSCQPzAavWB7JqHzqsEdvg' +
+    'AXP1ABgkADvXBv0rAKiwAN1jB3fyAATTANn9GnhjAfaXAviBDMBEAkf2AOcTACc2AI5UDaFCCnHbCpkwHVHQC2niCrJSAALtAO08' +
+    'B1m1CSe1AFtyAraBDVYsA11wJ-4hBRFbBU6BBtUFAXNHEqcMAXjBCNKIAMjjB-VBAV1hGQfmA7vIAViUCe5wALyHDXMMAXogAXdm' +
+    'A8xBAFIWEp0aGXzGCrv0CULIDMgvARwAAuorGKChAQoWDIUhAlbSF5T5GXHDAQ-UDu9gAAAODHShAVD6CpVxCCXnAqwXDlfwAY7D' +
+    'I8abAVfACleQBnKxAFSUB3NfD02JAwTACaLDCo03BCxrMVkxAp8CA1imBrrpATAnCJLKBc0AApd3C2tHApmxBkznHrrLDFycCRzr' +
+    'C0xwEZRjDqAtAUBgAEsmAGtID8vhDNx2J7UREYM2Dh-eBNC5B-obC6fKAHppCP5wBWpXAXw6ANPFGUv1DhoXAD-BAOhhArDsBa4U',
+};
+</script>
+<script>
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -996,6 +1108,119 @@ void main(){if(shadow>.5){o=vec4(mix(ground,ground*vec3(.80,.70,.62),fade),1);re
     }
   };
   translate();
+  // ---------- the 1,000 real birds ----------
+  const INDEX = 'https://index.noshi.cc', B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  const birds = Array.from({ length: 1000 }, (_, i) => {
+    let n = 0;
+    for (const c of BIRDS.packed.slice(i * 4, i * 4 + 4)) n = n * 64 + B64.indexOf(c);
+    const t = [];
+    for (let k = 6; k >= 0; k--) { const size = BIRDS.kinds[k][1].length; t[k] = n % size; n = Math.floor(n / size); }
+    return { no: i + 1, t };
+  });
+  const tally = BIRDS.kinds.map(([, names], k) => names.map((_, v) => birds.filter(b => b.t[k] === v).length));
+  const traitOf = (b, k) => BIRDS.kinds[k][1][b.t[k]], four = n => String(n).padStart(4, '0');
+  let ids = null, idsAsked = null, mineSet = null, onlyMine = false, page = 0, shown = birds, openBird = null;
+  const isId = s => /^[0-9a-f]{64}i\d+$/.test(s);
+  function getIds() {
+    return idsAsked ||= fetch(`${INDEX}/content/${BIRDS.map}`, { signal: AbortSignal.timeout(20000) }).then(r => r.json()).then(j => {
+      if (!Array.isArray(j.ids) || j.ids.length !== 1000 || !j.ids.every(isId)) throw new Error('list');
+      return ids = j.ids;
+    }).catch(e => { idsAsked = null; throw e; });
+  }
+  function birdFrame(box, b, name) { // each bird is its own little page, kept in a locked-down frame
+    getIds().then(() => {
+      if (box.dataset.no !== String(b.no) || box.firstChild?.tagName === 'IFRAME') return;
+      const f = make('iframe');
+      f.setAttribute('sandbox', 'allow-scripts'); f.setAttribute('title', name); f.tabIndex = -1;
+      f.src = `${INDEX}/content/${ids[b.no - 1]}`;
+      box.replaceChildren(f);
+    }, () => { if (box.dataset.no === String(b.no)) $('birdSay').textContent = 'Noshi’s index isn’t answering, so the pictures can’t load right now.'; });
+  }
+  const near = new IntersectionObserver(list => { // only birds on screen are running
+    for (const e of list) { const b = birds[e.target.dataset.no - 1]; if (e.isIntersecting) birdFrame(e.target, b, `BAWK ${b.no}`); else e.target.replaceChildren(); }
+  }, { rootMargin: '120px' });
+  const picksB = BIRDS.kinds.slice(0, 6).map(([kind, names], k) => {
+    const l = make('label', kind), s = make('select');
+    s.id = 'bird-' + kind;
+    s.append(new Option('Any', ''), ...names.map((n, v) => new Option(`${n} (${tally[k][v]})`, v)));
+    s.onchange = () => { page = 0; drawBirds(); };
+    l.append(s); $('birdFilters').append(l);
+    return s;
+  });
+  function drawBirds() {
+    const want = $('birdNo').value.replace(/\D/g, '');
+    shown = birds.filter(b => (!want || b.no === +want) && picksB.every((s, k) => s.value === '' || b.t[k] === +s.value) && (!onlyMine || mineSet?.has(b.no)));
+    const size = small.matches ? 6 : 8, pages = Math.max(1, Math.ceil(shown.length / size));
+    page = Math.min(Math.max(0, page), pages - 1);
+    near.disconnect();
+    $('birdGrid').replaceChildren(...shown.slice(page * size, page * size + size).map(b => {
+      const card = make('button', undefined, 'bird'), box = make('div', undefined, 'frame'), text = make('div'), tier = traitOf(b, 0);
+      box.dataset.no = b.no;
+      text.append(make('b', `#${four(b.no)}`), make('em', tier, tier));
+      if (mineSet?.has(b.no)) text.append(make('em', 'Yours', 'Yours'));
+      text.append(make('span', [1, 2, 3, 4].map(k => traitOf(b, k)).filter(v => v !== 'Bare').join(', ')));
+      card.append(box, text);
+      card.setAttribute('aria-label', `BAWK ${b.no}, ${tier}`);
+      card.onclick = () => showBird(b);
+      near.observe(box);
+      return card;
+    }));
+    $('birdMine').setAttribute('aria-pressed', onlyMine);
+    $('birdSay').textContent = onlyMine ? (shown.length ? `You have ${mineSet.size} BAWK ${mineSet.size === 1 ? 'bird' : 'birds'}` : 'No BAWK birds match in this wallet') : shown.length === 1000 ? '1,000 birds' : shown.length ? `${shown.length} ${shown.length === 1 ? 'bird matches' : 'birds match'}` : 'No bird matches. Try fewer filters.';
+    $('birdPage').textContent = `Page ${page + 1} of ${pages}`;
+    $('birdPrev').disabled = page === 0; $('birdNext').disabled = page >= pages - 1;
+  }
+  $('birdPrev').onclick = () => { page--; drawBirds(); };
+  $('birdNext').onclick = () => { page++; drawBirds(); };
+  $('birdNo').oninput = () => { page = 0; drawBirds(); };
+  $('birdForm').onsubmit = e => { e.preventDefault(); if (shown.length === 1) showBird(shown[0]); };
+  $('birdClear').onclick = () => { $('birdNo').value = ''; for (const s of picksB) s.value = ''; onlyMine = false; page = 0; drawBirds(); };
+  $('birdRandom').onclick = () => showBird((shown.length ? shown : birds)[Math.floor(Math.random() * (shown.length || 1000))]);
+  $('birdMine').onclick = async () => {
+    if (onlyMine) { onlyMine = false; page = 0; return drawBirds(); }
+    if (kind !== 'noshi') { $('wallet').click(); $('walletSay').textContent = 'Connect Noshi to see which BAWK birds are yours.'; return; }
+    if (!mineSet) { $('birdSay').textContent = 'Looking through your wallet…'; await findMine(); }
+    if (!mineSet) { $('birdSay').textContent = 'Your wallet’s inscriptions couldn’t be read. Try again in a moment.'; return; }
+    onlyMine = true; page = 0; drawBirds();
+  };
+  async function findMine() {
+    const who = owner;
+    try {
+      const place = new Map((await getIds()).map((id, i) => [id, i + 1])), found = new Set();
+      for (let at = 0, total = 1; at < total && at < 2000; at += 100) {
+        const r = await self.noshi.getInscriptions(at, 100);
+        total = +r?.total || 0;
+        for (const x of r?.list || []) if (place.has(x.inscriptionId)) found.add(place.get(x.inscriptionId));
+      }
+      if (owner === who) { mineSet = found; if (!onlyMine) drawBirds(); }
+    } catch { /* said where it matters */ }
+  }
+  function showBird(b) {
+    openBird = b;
+    const name = `BAWK #${four(b.no)}`, view = $('birdView');
+    view.className = 'frame'; view.dataset.no = b.no; view.replaceChildren();
+    birdFrame(view, b, name);
+    $('birdTitle').textContent = name;
+    $('birdTraits').replaceChildren(...BIRDS.kinds.map(([label], k) => { const d = make('div'), dd = make('dd', traitOf(b, k)), n = tally[k][b.t[k]]; dd.append(make('small', `${n} of 1,000`)); d.append(make('dt', label), dd); return d; }));
+    $('birdOwner').textContent = mineSet?.has(b.no) ? 'This one is yours.' : 'Looking up the owner…';
+    $('birdShare').href = shareLink(`${name}: ${traitOf(b, 0)}, ${[1, 2, 3, 4].map(k => traitOf(b, k)).filter(v => v !== 'Bare').join(', ')}. 🐔\n\nOne of 1,000 chickens carrying an AI model on Litecoin.`, 'birds');
+    if (!$('birdBox').open) $('birdBox').showModal();
+    getIds().then(async () => {
+      const id = ids[b.no - 1];
+      $('birdMarket').href = `https://chikun.market/inscription/${id}`;
+      $('birdChain').href = `${INDEX}/inscription/${id}`;
+      const j = await (await fetch(`${INDEX}/r/inscription/${id}`, { signal: AbortSignal.timeout(9000) })).json();
+      if (openBird !== b) return;
+      $('birdOwner').textContent = `${mineSet?.has(b.no) ? 'This one is yours. ' : ''}Inscription ${Number(j.number).toLocaleString('en')}, held by ${j.address || 'an unknown address'}`;
+    }).catch(() => { if (openBird === b) $('birdOwner').textContent = 'The owner couldn’t be looked up right now.'; });
+  }
+  const stepBird = d => showBird(birds[(openBird.no - 1 + d + 1000) % 1000]);
+  $('birdBack').onclick = () => stepBird(-1);
+  $('birdFwd').onclick = () => stepBird(1);
+  $('birdClose').onclick = () => $('birdBox').close();
+  $('birdBox').addEventListener('close', () => { $('birdView').replaceChildren(); openBird = null; });
+  small.addEventListener('change', drawBirds);
+
   // ---------- wallets, view only ----------
   // Only reads: the public address and balances. Nothing here can sign or send.
   const SOLANA_RPC = 'https://solana-rpc.publicnode.com';
@@ -1005,7 +1230,47 @@ void main(){if(shadow>.5){o=vec4(mix(ground,ground*vec3(.80,.70,.62),fade),1);re
     if (!res.ok || out.error) throw new Error('rpc');
     return out.result.value;
   }
-  const tokenAmount = async (who, mint) => (await rpc('getTokenAccountsByOwner', [who, { mint }, { encoding: 'jsonParsed' }])).reduce((sum, a) => sum + +a.account.data.parsed.info.tokenAmount.uiAmountString, 0);
+  // Free lookup services refuse "list this wallet's tokens", so work out the address of the
+  // one standard account that holds each coin, and read that directly.
+  const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+  function fromB58(text) {
+    let n = 0n;
+    for (const c of text) n = n * 58n + BigInt(B58.indexOf(c));
+    const out = new Uint8Array(32);
+    for (let k = 31; k >= 0; k--) { out[k] = Number(n & 255n); n >>= 8n; }
+    return out;
+  }
+  function toB58(bytes) {
+    let n = 0n, text = '';
+    for (const b of bytes) n = n * 256n + BigInt(b);
+    while (n) { text = B58[Number(n % 58n)] + text; n /= 58n; }
+    for (const b of bytes) { if (b) break; text = '1' + text; }
+    return text;
+  }
+  const PRIME = 2n ** 255n - 19n;
+  const power = (base, e) => { let r = 1n; base %= PRIME; while (e) { if (e & 1n) r = r * base % PRIME; base = base * base % PRIME; e >>= 1n; } return r; };
+  const EDGE = (PRIME - 121665n) * power(121666n, PRIME - 2n) % PRIME;
+  function onCurve(bytes) {
+    let y = 0n;
+    for (let k = 31; k >= 0; k--) y = y * 256n + BigInt(k === 31 ? bytes[k] & 127 : bytes[k]);
+    const yy = y * y % PRIME, xx = (yy - 1n + PRIME) * power(EDGE * yy + 1n, PRIME - 2n) % PRIME;
+    return xx === 0n || power(xx, (PRIME - 1n) / 2n) === 1n;
+  }
+  const TOKEN_2022 = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb', HOLDER = 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL';
+  async function holdingAccount(who, mint) {
+    const tail = [...fromB58(HOLDER), ...new TextEncoder().encode('ProgramDerivedAddress')], head = [...fromB58(who), ...fromB58(TOKEN_2022), ...fromB58(mint)];
+    for (let bump = 255; bump >= 0; bump--) {
+      const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array([...head, bump, ...tail])));
+      if (!onCurve(h)) return toB58(h);
+    }
+    throw new Error('no account');
+  }
+  async function tokenAmount(who, mint) {
+    const account = await rpc('getAccountInfo', [await holdingAccount(who, mint), { encoding: 'base64' }]);
+    if (!account) return 0;
+    const raw = Uint8Array.from(atob(account.data[0]), c => c.charCodeAt(0));
+    return Number(new DataView(raw.buffer).getBigUint64(64, true)) / 1e6; // both coins have 6 decimals
+  }
   const tidy = n => n >= 1000 ? Math.floor(n).toLocaleString('en') : String(+n.toFixed(4));
   const phantomNow = () => (self.phantom?.solana?.isPhantom ? self.phantom.solana : null);
   const WALLETS = {
@@ -1049,8 +1314,10 @@ void main(){if(shadow>.5){o=vec4(mix(ground,ground*vec3(.80,.70,.62),fade),1);re
   async function setOwner(which, address) {
     const good = typeof address === 'string' && (which === 'phantom' ? isAddress(address) : /^[a-zA-Z0-9]{20,110}$/.test(address));
     owner = good ? address : ''; kind = good ? which : '';
+    mineSet = null; if (onlyMine) { onlyMine = false; } drawBirds();
     walletState();
     if (!owner) return;
+    if (which === 'noshi') findMine();
     const now = owner;
     ownerHen = Mascot.fromSeed((which === 'noshi' ? 'ltc:' : 'sol:') + owner);
     Mascot.draw($('walletHen'), ownerHen, 256);
@@ -1083,7 +1350,7 @@ void main(){if(shadow>.5){o=vec4(mix(ground,ground*vec3(.80,.70,.62),fade),1);re
   $('walletOff').onclick = async () => {
     const which = kind;
     flag('');
-    owner = kind = '';
+    owner = kind = ''; mineSet = null; onlyMine = false; drawBirds();
     try { await WALLETS[which].off(); } catch { /* already gone */ }
     walletState('Disconnected.');
   };
@@ -1107,6 +1374,7 @@ void main(){if(shadow>.5){o=vec4(mix(ground,ground*vec3(.80,.70,.62),fade),1);re
   welcomeBack();
   small.addEventListener('change', () => walletState());
 
+  drawBirds();
   blankCard();
   drawFight();
   Promise.all(['900 40px "Big Shoulders"', '700 40px "Instrument Sans"'].map(f => document.fonts.load(f))).then(() => { blankCard(); drawFight(); }, () => {});
