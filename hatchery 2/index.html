@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Hatchery</title>
+<meta name="claude:search" content="An unofficial launchpad for coins paired with BAWK, the language model stored on Litecoin as 1,000 chickens. Design a pixel hen, set a name and ticker, test the bonding curve with sliders, run checks, then watch a flock of 1,000 3D chickens form a rocket and collect a launch kit. Includes a board of coins already paired with BAWK. Bold yolk yellow, comb red and blue. Also known as a token launch simulator.">
+<meta name="description" content="An unofficial launchpad for coins paired with BAWK, the AI model made of 1,000 chickens.">
+<meta property="og:title" content="The Hatchery: launch a coin paired with BAWK">
+<meta property="og:description" content="Design it, test the curve, and lift off with 1,000 chickens.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffc21a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23ffc21a'/%3E%3Cpath fill='%23e5371b' d='M5 1h2v2H5zM8 1h2v2H8z'/%3E%3Cpath fill='%23fff' d='M4 3h8v12H4z'/%3E%3Cpath fill='%2320140e' d='M5 6h1v2H5zM10 6h1v2h-1z'/%3E%3Cpath fill='%23ff8a00' d='M6 8h4v2H6z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="flock" aria-hidden="true"></canvas>
+<p id="tip" hidden></p>
+
+<nav aria-label="Main">
+  <a class="logo" href="#top">The Hatchery</a>
+  <a href="#you">Your hen</a>
+  <a href="#launch">Launch</a>
+  <a href="#board">Coins</a>
+  <a href="#model">What is BAWK?</a>
+</nav>
+
+<main>
+  <section id="top">
+    <div>
+      <h1>Launch a coin paired with BAWK</h1>
+      <p>BAWK is an AI model stored on Litecoin, split across 1,000 chickens. Design your coin, test its price curve, then send it up.</p>
+      <div class="row"><a class="button" href="#launch">Build your coin</a><a class="button second" href="#you">Which hen are you?</a></div>
+      <dl id="stats">
+        <div><dt>BAWK price</dt><dd id="sPrice"></dd></div>
+        <div><dt>Market cap</dt><dd id="sCap"></dd></div>
+        <div><dt>Coins paired</dt><dd id="sCoins"></dd></div>
+      </dl>
+      <p id="asOf" class="small" role="status"></p>
+    </div>
+  </section>
+
+  <section id="you">
+    <div class="wrap">
+      <div class="ask">
+        <h2>Which hen are you?</h2>
+        <p>Your X username is hiding a chicken. Type it in to meet your hen.</p>
+        <form id="henForm"><label>Your X username <input id="handle" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@username"></label><button>Hatch my hen</button></form>
+        <p id="henSay" role="status"></p>
+        <div id="henActions" class="row" hidden><a id="henShare" class="button" target="_blank" rel="noopener noreferrer">Share on X</a><button id="henSave" class="alt">Save picture</button><button id="henUse" class="alt">Build a coin with it</button></div>
+        <p class="small">No sign-in and no wallet. Your username stays in your browser unless you share your hen.</p>
+      </div>
+      <canvas id="henCard" role="img" aria-label="Your hen will appear here"></canvas>
+    </div>
+  </section>
+
+  <section id="play">
+    <div class="wrap">
+      <div id="fight">
+        <h2>Hen fight</h2>
+        <p>Two usernames go in. One hen struts out.</p>
+        <form id="fightForm"><label>First hen <input id="f1" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@you"></label><label>Second hen <input id="f2" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@friend"></label><button>Fight</button></form>
+        <p id="fightSay" role="status"></p>
+        <canvas id="fightCard" role="img" aria-label="The fight result will appear here"></canvas>
+        <div id="fightActions" class="row" hidden><a id="fightShare" class="button" target="_blank" rel="noopener noreferrer">Share on X</a><button id="fightSave" class="alt">Save picture</button></div>
+      </div>
+      <div id="talk">
+        <h2>Bawk translator</h2>
+        <p>Say anything. Our chickens will put it in their own words.</p>
+        <label>Your words <textarea id="words" rows="3" maxlength="160">I should have read the risks first!</textarea></label>
+        <p id="bawked" aria-live="polite"></p>
+        <div class="row"><button id="speak">Hear it</button><a id="talkShare" class="button alt" target="_blank" rel="noopener noreferrer">Share on X</a><button id="talkCopy" class="alt">Copy</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="launch">
+    <div class="wrap">
+      <h2>Build your coin</h2>
+      <div class="bench">
+        <div class="art">
+          <canvas id="hen" role="img" aria-label="Your coin’s picture"></canvas>
+          <div class="row"><button id="shuffle">Shuffle hen</button><label class="button alt" for="upload">Use my own picture</label><input id="upload" type="file" accept="image/png,image/jpeg,image/gif,image/webp"></div>
+          <div id="traits"></div>
+        </div>
+
+        <div class="form">
+          <div class="pair">
+            <label>Name <input id="name" maxlength="32" autocomplete="off"></label>
+            <label>Ticker <input id="ticker" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+          </div>
+          <label>What is it about? <textarea id="about" rows="3" maxlength="280"></textarea></label>
+          <div class="pair">
+            <label>Website, if you have one <input id="web" type="url" maxlength="120" placeholder="https://" autocomplete="off"></label>
+            <label>X link, if you have one <input id="x" type="url" maxlength="120" placeholder="https://x.com/" autocomplete="off"></label>
+          </div>
+
+          <h3>Test the curve</h3>
+          <label class="slide"><span>Your own first buy <output id="ownOut"></output></span><input id="own" type="range" min="0" max="100" value="22"></label>
+          <label class="slide"><span>What everyone else buys <output id="crowdOut"></output></span><input id="crowd" type="range" min="0" max="100" value="45"></label>
+          <label class="slide"><span>If BAWK’s own price moves <output id="moveOut"></output></span><input id="move" type="range" min="-95" max="200" value="0"></label>
+          <figure><svg id="chart" role="img" aria-label="Price of your coin as its supply sells"></svg></figure>
+          <dl id="result"></dl>
+          <p id="warn"></p>
+        </div>
+
+        <aside class="pad">
+          <h3>Pre-launch checks</h3>
+          <ul id="checks"></ul>
+          <label class="tick"><input id="agree" type="checkbox"> <span>I know the BAWK pairing can’t be changed later, and that I could lose everything I put in.</span></label>
+          <button id="ignite" disabled>Launch</button>
+          <p id="padNote" class="small">This plays the launch and makes your launch kit. The coin is only created when you finish on pump.fun.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section id="board">
+    <div class="wrap">
+      <h2>Already paired with BAWK</h2>
+      <p>Anyone can make these. Being listed here isn’t a recommendation, and nobody has checked them.</p>
+      <div id="coins"></div>
+      <p id="boardNote" class="small"></p>
+    </div>
+  </section>
+
+  <section id="model">
+    <div>
+      <h2>One model, 1,000 chickens</h2>
+      <p>Noshi Labs took a small open AI model, a version of Qwen3 0.6B, and wrote its weights into Litecoin’s blockchain. Each chicken holds one piece. Put all 1,000 together and the model runs in your browser.</p>
+      <dl>
+        <div><dt>Parameters</dt><dd>596 million</dd></div>
+        <div><dt>Stored on Litecoin</dt><dd>413.4 MB</dd></div>
+        <div><dt>Average per chicken</dt><dd>about 413 KB</dd></div>
+      </dl>
+      <p>Its makers call it the first open-source language model inscribed on Litecoin. It follows Brok, a 15.7 million parameter model inscribed on Bitcoin days earlier.</p>
+      <p class="small">Point at a chicken to see its share. Numbering here is for illustration.</p>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>What pairing with BAWK means</h2>
+      <div class="three">
+        <div><h3>People buy with BAWK</h3><p>Your coin is priced in BAWK, so its dollar value moves when BAWK moves, even if nobody trades your coin.</p></div>
+        <div><h3>The curve sets the price</h3><p>793.1 million of your 1 billion coins are sold along a curve. Each buy raises the price and each sale lowers it. Trades carry a 1.25% fee.</p></div>
+        <div><h3>Then it graduates</h3><p>When the curve sells out, the coin moves to a PumpSwap pool. Most coins never get there. Published estimates run from about 0.6% to 3.1%.</p></div>
+      </div>
+      <p>BAWK the coin was created on 18 December 2026 and is very volatile. The coin on Solana and the model on Litecoin are separate things. Owning one doesn’t give you the other.</p>
+      <p>BAWK’s contract address <code id="ca"></code> <button id="copyCa" class="alt">Copy address</button></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Unofficial and community made.</b> The Hatchery isn’t connected to Noshi Labs, pump.fun or Litecoin. It never asks for a wallet, seed phrase or payment. Nothing here is financial advice.</p>
+    <p id="sources">Sources:
+      <a href="https://pump.fun/coin/8J1rJYZN5S3zhFqm19mMY3pB7gW3CjJ3CM6VxczGpump">BAWK on pump.fun</a>
+      <a href="https://github.com/noshilabs">Noshi Labs on GitHub</a>
+      <a href="https://github.com/pump-fun/pump-public-docs/blob/main/docs/instructions/CREATE_WITH_PUMP_COIN_QUOTE.md">Pairing rules</a>
+      <a href="https://deepwiki.com/pump-fun/pump-public-docs/3.1-pump-bonding-curve-mechanism">Curve numbers</a>
+      <a href="https://coinpaprika.com/es/education/crypto-launchpads-work/">Graduation estimates</a>
+      <a href="https://dexscreener.com/solana/6W2rCGgHgS9XDFP6p3UWcjk2Q5zvceysvJj8kq9keEi2">Prices from DEX Screener</a></p>
+  </div>
+</footer>
+
+<div id="show" hidden><p id="count" role="status"></p><button id="skip">Skip to the kit</button></div>
+
+<dialog id="kit" aria-labelledby="kitTitle">
+  <div class="kitTop"><canvas id="kitHen" role="img" aria-label="Coin picture"></canvas><div><h2 id="kitTitle"></h2><p>Your launch kit is ready. <b>Nothing has been created or bought yet.</b> These steps make it real.</p></div></div>
+  <ol>
+    <li>Open <a href="https://pump.fun/create">pump.fun/create</a> and connect your own wallet there. Check the address is pump.fun before you sign.</li>
+    <li>Copy these across and add your picture.<div id="fields"></div></li>
+    <li>Where it asks for the pair, choose BAWK by pasting its contract address. Check every character, because other coins use the same name.</li>
+    <li>If you want a first buy, enter it there. Read the final costs on pump.fun before you approve.</li>
+  </ol>
+  <div class="row"><button id="savePng">Download picture</button><button id="saveJson" class="alt">Download details</button><button id="close" class="alt">Back to the pad</button></div>
+  <p id="kitNote" class="small"></p>
+</dialog>
+
+<script src="js/flock.js"></script>
+<script src="js/mascot.js"></script>
+<script src="js/curve.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
