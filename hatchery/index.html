@@ -129,8 +129,18 @@ button[aria-pressed="true"] { background: var(--red); }
 #play { background: var(--yolk); }
 #play .wrap { grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
 #fight, #talk { display: grid; gap: 16px; }
-#fightForm { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }
-#fightForm button { background: var(--red); min-height: 46px; }
+#fightForm, #dareBox, #fightActions { display: grid; gap: 14px; }
+#fightForm .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#fightGo, #fightPost { background: var(--red); }
+#moves { display: grid; gap: 8px; }
+#moves fieldset { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: 74px repeat(3, 1fr); gap: 8px; align-items: center; }
+#moves legend { float: left; padding: 0; font-weight: 700; font-size: 15px; }
+#moves label { position: relative; display: grid; place-items: center; min-height: 44px; background: var(--shell); border: 2px solid var(--ink); border-radius: 10px; font-weight: 700; cursor: pointer; }
+#moves input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+#moves label:has(:checked) { background: var(--ink); color: #fff; }
+#moves label:has(:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
+#dareBox { background: var(--shell); border-radius: 14px; padding: 16px; }
+#dareLink { font: 500 14px/1.4 var(--mono); overflow-wrap: anywhere; user-select: all; }
 #fightSay { font: 800 27px/1.15 var(--show); min-height: 31px; }
 #fightCard { width: 100%; aspect-ratio: 1080 / 800; border-radius: 16px; }
 #bawked { background: var(--ink); color: var(--yolk); border-radius: 16px; padding: 24px; min-height: 170px; font: 800 clamp(30px, 3.4vw, 44px)/1.08 var(--show); overflow-wrap: anywhere; }
@@ -228,7 +238,6 @@ ol { padding-left: 22px; display: grid; gap: 14px; }
   .bird b { font-size: 23px; } .bird > div:last-child { padding: 10px; }
   #walletPick { grid-template-columns: minmax(0, 1fr); }
   #play .wrap { gap: 54px; }
-  #fightForm { grid-template-columns: 1fr 1fr; } #fightForm button { grid-column: 1 / -1; }
   #top .row .button { font-size: 16px; padding: 14px 18px; }
   #top { padding-top: 41vh !important; align-items: end; padding-bottom: 26px; }
   #top > div, #model > div { width: 100%; gap: 14px; }
@@ -257,6 +266,7 @@ ol { padding-left: 22px; display: grid; gap: 14px; }
   <a class="logo" href="#top">The Hatchery</a>
   <a href="#birds">BAWK birds</a>
   <a href="#you">Your hen</a>
+  <a href="#play">Hen fight</a>
   <a href="#launch">Launch</a>
   <a href="#board">Coins</a>
   <a href="#model">What is BAWK?</a>
@@ -318,11 +328,17 @@ ol { padding-left: 22px; display: grid; gap: 14px; }
     <div class="wrap">
       <div id="fight">
         <h2>Hen fight</h2>
-        <p>Two usernames go in. One hen struts out.</p>
-        <form id="fightForm"><label>First hen <input id="f1" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@you"></label><label>Second hen <input id="f2" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@friend"></label><button>Fight</button></form>
+        <p id="dare">Pick three moves and fight a friend’s hen. Send them a link and they can fight back with their own.</p>
+        <form id="fightForm">
+          <div class="pair"><label>Your username <input id="f1" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@you"></label><label>Who you’re fighting <input id="f2" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@friend"></label></div>
+          <div id="moves"></div>
+          <p class="small">Peck beats Flap. Flap beats Dodge. Dodge beats Peck. If both pick the same move, the hen with the better stat wins the round.</p>
+          <div class="row"><button id="fightGo">Fight now</button><button id="dareGo" type="button" class="alt">Challenge with a link</button><button id="dareEnd" type="button" class="alt" hidden>Fight someone else</button></div>
+        </form>
+        <div id="dareBox" hidden><p>Your moves are locked in and hidden. Send this link:</p><output id="dareLink"></output><div class="row"><a id="darePost" class="button" target="_blank" rel="noopener noreferrer">Post on X</a><button id="dareCopy" class="alt">Copy link</button></div></div>
         <p id="fightSay" role="status"></p>
         <canvas id="fightCard" role="img" aria-label="The fight result will appear here"></canvas>
-        <div id="fightActions" class="row" hidden><a id="fightShare" class="button" target="_blank" rel="noopener noreferrer">Share on X</a><button id="fightSave" class="alt">Save picture</button></div>
+        <div id="fightActions" hidden><div class="row"><button id="fightPost">Post the result</button><a id="fightShare" class="button" target="_blank" rel="noopener noreferrer" hidden>Open X</a><button id="fightSave" class="alt">Save picture</button><button id="rematch" class="alt">Rematch</button></div><p class="small" id="postSay" role="status"></p></div>
       </div>
       <div id="talk">
         <h2>Bawk translator</h2>
@@ -1042,10 +1058,33 @@ self.BIRDS = {
   $('henSave').onclick = () => $('henCard').toBlob(b => download(b, `hen-${mine.user}.png`));
   // ---------- hen fight ----------
   const shareLink = (text, spot) => 'https://x.com/intent/post?text=' + encodeURIComponent(text + '\n') + '&url=' + encodeURIComponent(`https://${host}/#${spot}`);
-  let bout = null;
-  function drawFight() {
-    const c = $('fightCard'), g = c.getContext('2d');
-    c.width = 1080; c.height = 800;
+  const MOVES = ['Peck', 'Flap', 'Dodge']; // each beats the next one round
+  let bout = null, rival = null, fighting = false, resultPicture = null;
+  for (let r = 0; r < 3; r++) {
+    const set = make('fieldset');
+    set.append(make('legend', `Round ${r + 1}`));
+    MOVES.forEach((m, k) => { const l = make('label', m), i = make('input'); i.type = 'radio'; i.name = `move${r}`; i.value = k; i.checked = k === r; l.prepend(i); set.append(l); });
+    $('moves').append(set);
+  }
+  const myMoves = () => [0, 1, 2].map(r => +document.querySelector(`input[name=move${r}]:checked`).value);
+  const anyMoves = () => [0, 1, 2].map(() => Math.floor(Math.random() * 3));
+  // Keeps moves from being readable at a glance in a link. It's a game, not a lock.
+  const mask = (user, salt) => Mascot.hash(`${user.toLowerCase()}/${salt}`) % 27;
+  const pack = (user, m) => { const salt = Math.floor(Math.random() * 36 ** 4).toString(36).padStart(4, '0'); return `${salt}${((m[0] * 9 + m[1] * 3 + m[2] + mask(user, salt)) % 27).toString(36)}`; };
+  const dareUrl = (user, m) => `https://${host}/#fight=${user}~${pack(user, m)}`;
+  function readDare() {
+    const m = /^#fight=(\w{1,15})~([0-9a-z]{4})([0-9a-q])$/.exec(location.hash);
+    if (!m) return null;
+    const n = (parseInt(m[3], 36) - mask(m[1], m[2]) + 27) % 27;
+    return { user: m[1], moves: [Math.floor(n / 9), Math.floor(n / 3) % 3, n % 3] };
+  }
+  /** Who takes a round: 0, 1, or -1 for a draw. */
+  const roundWon = (a, b, r, st) => a !== b ? ((a + 1) % 3 === b ? 0 : 1) : st[0][r] === st[1][r] ? -1 : st[0][r] > st[1][r] ? 0 : 1;
+
+  /** shown: rounds already revealed. hit: 0 to 1 through the current round's clash. */
+  function drawFight(shown = 3, hit = 0) {
+    const c = $('fightCard'), g = c.getContext('2d'), over = bout && shown === 3;
+    if (c.width !== 1080) { c.width = 1080; c.height = 800; }
     g.fillStyle = '#d42c12'; g.fillRect(0, 0, 1080, 800);
     g.fillStyle = '#24519f'; g.beginPath(); g.moveTo(590, 0); g.lineTo(1080, 0); g.lineTo(1080, 800); g.lineTo(490, 800); g.fill();
     const put = (s, x, y, size, colour, max = 470, font = '900 SIZE "Big Shoulders", sans-serif') => {
@@ -1055,39 +1094,104 @@ self.BIRDS = {
       g.textAlign = 'center'; g.fillStyle = colour; g.fillText(s, x, y);
     };
     const two = bout ? bout.hens : [{ traits: { breed: 'White', head: 'Helmet', eyes: 'Shades', extra: 'Scarf', back: 'Yolk' }, name: 'You' }, { traits: { breed: 'Midnight', head: 'Mohawk', eyes: 'Laser', extra: 'Chain', back: 'Yolk' }, name: 'Your friend' }];
+    const lunge = Math.sin(Math.min(1, hit * 1.6) * Math.PI), taking = hit ? bout.rounds[shown] : -1;
     two.forEach((h, k) => {
-      const x = k ? 815 : 265, hen = Mascot.draw(make('canvas'), h.traits, 320), won = bout && bout.win === k;
-      g.fillStyle = won ? '#fffaf0' : '#20140e'; g.beginPath(); g.roundRect(x - 170, 40, 340, 340, 26); g.fill();
-      g.imageSmoothingEnabled = false; g.globalAlpha = bout && bout.win === 1 - k ? 0.55 : 1; g.drawImage(hen, x - 160, 50); g.globalAlpha = 1;
-      put(h.name, x, 448, 64, '#fff');
-      if (h.user) put('@' + h.user, x, 490, 30, '#fff', 470, '700 SIZE "Instrument Sans", sans-serif');
+      const won = over && bout.win === k, side = k ? -1 : 1;
+      const x = (k ? 815 : 265) + side * lunge * (taking === k ? 130 : taking < 0 ? 70 : -24), y = taking === 1 - k ? Math.sin(hit * 40) * 12 * (1 - hit) : -lunge * 14;
+      h.art ||= Mascot.draw(make('canvas'), h.traits, 320);
+      g.fillStyle = won ? '#fffaf0' : '#20140e'; g.beginPath(); g.roundRect(x - 170, 40 + y, 340, 340, 26); g.fill();
+      g.imageSmoothingEnabled = false; g.globalAlpha = over && bout.win === 1 - k ? 0.55 : 1; g.drawImage(h.art, x - 160, 50 + y); g.globalAlpha = 1;
+      put(h.name, k ? 815 : 265, 448, 64, '#fff');
+      if (h.user) put('@' + h.user, k ? 815 : 265, 490, 34, '#fff', 470, '700 SIZE "Instrument Sans", sans-serif');
       if (won) { g.fillStyle = '#ffc21a'; g.beginPath(); g.roundRect(x - 110, 12, 220, 56, 14); g.fill(); put('Winner', x, 57, 50, '#20140e'); }
     });
+    if (hit && lunge > 0.5 && taking >= 0) { // feathers fly off whoever was hit
+      for (let k = 0; k < 14; k++) { const a = k * 2.4, d = 60 + hit * 190; g.fillStyle = k % 2 ? '#fffaf0' : '#ffc21a'; g.fillRect((taking ? 330 : 750) + Math.cos(a) * d, 215 + Math.sin(a) * d * 0.8, 18, 10); }
+    }
     if (!bout) put('vs', 540, 250, 130, '#ffc21a');
-    if (bout) Mascot.STATS.forEach((s, r) => {
-      const y = 560 + r * 70, [a, b] = [bout.stats[0][r], bout.stats[1][r]];
+    if (bout) put(over ? bout.score.join('–') : 'vs', 540, 250, over ? 110 : 90, '#ffc21a', 190);
+    for (let r = 0; bout && r < 3; r++) {
+      const y = 560 + r * 70, open = r < shown || (r === shown && hit > 0.25), w = bout.rounds[r], same = bout.moves[0][r] === bout.moves[1][r];
       g.fillStyle = '#20140e66'; g.beginPath(); g.roundRect(40, y - 40, 1000, 56, 12); g.fill();
-      put(s, 540, y, 44, '#fff');
-      put(String(a), 265, y, 46, a > b ? '#ffd65e' : '#fff'); put(String(b), 815, y, 46, b > a ? '#ffd65e' : '#fff');
-    });
+      put(`Round ${r + 1}`, 540, y, 40, '#fff');
+      for (const k of [0, 1]) put(open ? MOVES[bout.moves[k][r]] + (same ? ` ${bout.stats[k][r]}` : '') : '?', k ? 815 : 265, y, 46, open && w === k ? '#ffd65e' : '#fff');
+    }
     put(host, 540, 776, 30, '#fff', 900, '700 SIZE "Instrument Sans", sans-serif');
   }
-  $('fightForm').onsubmit = e => {
-    e.preventDefault();
+  function showDare() {
+    rival = readDare();
+    $('f2').readOnly = !!rival; $('dareEnd').hidden = !rival; $('dareGo').hidden = !!rival;
+    $('dareBox').hidden = true;
+    if (!rival) { $('dare').textContent = 'Pick three moves and fight a friend’s hen. Send them a link and they can fight back with their own.'; return; }
+    $('f2').value = '@' + rival.user;
+    $('dare').textContent = `@${rival.user} wants to fight you. Their moves are already locked in. Add your username and pick yours.`;
+    bout = null; $('fightActions').hidden = true; $('fightSay').textContent = ''; drawFight();
+    $('play').scrollIntoView();
+  }
+  const meFirst = user => { try { if (user) localStorage.setItem('hatchery.me', user); return localStorage.getItem('hatchery.me') || ''; } catch { return ''; } };
+  if (/^\w{1,15}$/.test(meFirst())) $('f1').value = '@' + meFirst();
+  addEventListener('hashchange', () => { if (/^#fight=/.test(location.hash)) showDare(); });
+  addEventListener('load', () => { if (readDare()) showDare(); });
+  $('dareEnd').onclick = () => { history.replaceState(null, '', '#play'); $('f2').value = ''; showDare(); $('f2').focus(); };
+  $('dareGo').onclick = () => {
+    const me = readHandle($('f1').value), them = readHandle($('f2').value);
+    if (!/^\w{1,15}$/.test(me)) { $('fightSay').textContent = 'Add your X username first.'; $('f1').focus(); return; }
+    meFirst(me);
+    const url = dareUrl(me, myMoves()), tag = /^\w{1,15}$/.test(them) && them.toLowerCase() !== me.toLowerCase() ? `@${them} ` : '';
+    $('dareLink').textContent = url;
+    $('darePost').href = 'https://x.com/intent/post?text=' + encodeURIComponent(`${tag}My hen wants to fight yours. 🐔🥊\n\nMy three moves are locked in. Pick yours:\n`) + '&url=' + encodeURIComponent(url);
+    $('fightSay').textContent = '';
+    $('dareBox').hidden = false;
+  };
+  $('dareCopy').onclick = () => copy($('dareLink').textContent, $('dareCopy'));
+  async function fight(theirs) {
     const users = [readHandle($('f1').value), readHandle($('f2').value)];
-    $('fightActions').hidden = true;
+    if (fighting) return;
+    $('fightActions').hidden = $('dareBox').hidden = true;
     if (!users.every(u => /^\w{1,15}$/.test(u))) { $('fightSay').textContent = 'Type two X usernames to start.'; return; }
     if (users[0].toLowerCase() === users[1].toLowerCase()) { $('fightSay').textContent = 'A hen can’t fight herself. Pick someone else.'; return; }
-    const st = users.map(Mascot.stats), won = k => st[k].filter((v, r) => v > st[1 - k][r]).length, score = [won(0), won(1)];
+    meFirst(users[0]);
+    const st = users.map(Mascot.stats), moves = [myMoves(), theirs || anyMoves()];
+    const rounds = [0, 1, 2].map(r => roundWon(moves[0][r], moves[1][r], r, st)), score = [0, 1].map(k => rounds.filter(w => w === k).length);
     const win = score[0] === score[1] ? -1 : score[0] > score[1] ? 0 : 1;
-    bout = { hens: users.map(u => ({ ...Mascot.forUser(u), user: u })), stats: st, win };
+    bout = { hens: users.map(u => ({ ...Mascot.forUser(u), user: u })), stats: st, moves, rounds, score, win };
     const say = win < 0 ? `@${users[0]} and @${users[1]} draw` : `@${users[win]} wins ${score[win]}–${score[1 - win]}`;
+    fighting = true; $('fightGo').disabled = true; resultPicture = null;
+    $('fightCard').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' });
+    if (!calm.matches) for (let r = 0; r < 3; r++) {
+      $('fightSay').textContent = `Round ${r + 1}…`;
+      const from = performance.now();
+      for (let t = 0; t < 1; t = (performance.now() - from) / 1000) { drawFight(r, Math.max(0.001, t)); await new Promise(f => setTimeout(f, 16)); }
+    }
     drawFight();
+    fighting = false; $('fightGo').disabled = false;
     $('fightSay').textContent = say;
     $('fightCard').setAttribute('aria-label', say);
-    $('fightShare').href = shareLink(`Hen fight: @${users[0]} vs @${users[1]} 🐔\n\n${win < 0 ? 'It’s a draw.' : `@${users[win]} wins ${score[win]}–${score[1 - win]}.`} Who wants to go next?`, 'play');
+    // The link in the post is a fresh challenge from you, with new moves, so anyone can go next.
+    const text = `Hen fight: @${users[0]} vs @${users[1]} 🐔🥊\n\n${win < 0 ? 'It’s a draw.' : `@${users[win]} wins ${score[win]}–${score[1 - win]}.`} Rematch? Fight my hen:\n`, url = dareUrl(users[0], anyMoves());
+    $('fightShare').href = 'https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url);
+    $('fightShare').hidden = true;
     $('fightActions').hidden = false;
     $('fightSave').hidden = framed;
+    $('postSay').textContent = 'The link in your post lets anyone fight your hen.';
+    $('fightCard').toBlob(b => { resultPicture = { blob: b, text: text + url }; });
+  }
+  $('fightForm').onsubmit = e => { e.preventDefault(); const theirs = rival?.moves, first = !fighting; fight(theirs).then(() => { if (first && theirs && bout) { rival.moves = undefined; $('dare').textContent = `That was your one shot at @${rival.user}’s locked-in moves. Fight on and their hen picks new ones.`; } }); };
+  // A challenge link holds one set of moves, so a rematch is against fresh ones.
+  $('rematch').onclick = () => { fight(); };
+  $('fightPost').onclick = async () => {
+    if (!resultPicture) return;
+    const file = new File([resultPicture.blob], 'hen-fight.png', { type: 'image/png' });
+    if (phone && navigator.canShare?.({ files: [file] })) { // the share sheet can carry the picture into X
+      try { await navigator.share({ files: [file], text: resultPicture.text }); } catch (e) { if (e.name !== 'AbortError') $('fightShare').hidden = false; }
+      return;
+    }
+    let copied = false;
+    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': resultPicture.blob })]); copied = true; } catch { /* saving still works */ }
+    const tab = self.open($('fightShare').href, '_blank');
+    if (tab) tab.opener = null;
+    $('fightShare').hidden = !!tab;
+    $('postSay').textContent = copied ? `Picture copied. ${tab ? 'Paste it into your post on X' : 'Press Open X, then paste it into your post'} (Cmd+V or Ctrl+V).` : 'Save the picture, then add it to your post on X.';
   };
   $('fightSave').onclick = () => $('fightCard').toBlob(b => download(b, 'hen-fight.png'));
 
