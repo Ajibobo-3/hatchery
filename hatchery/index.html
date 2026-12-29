@@ -186,6 +186,24 @@ input[type="range"] { padding: 0; border: 0; min-height: 30px; accent-color: var
 .coin .button { background: #fff; color: var(--ink); }
 .coin .button:hover { background: var(--yolk); }
 
+#built { background: var(--blue); color: #fff; }
+#built p { max-width: 62ch; }
+#builders { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+.builder { background: var(--shell); color: var(--ink); border-radius: 16px; padding: 18px; display: grid; gap: 10px; align-content: start; }
+.builder canvas { width: 96px; height: 96px; border-radius: 12px; border: 2px solid var(--ink); image-rendering: pixelated; display: block; }
+.builder h3 { margin: 0; font: 800 30px/1 var(--show); }
+.builder .by { font-weight: 700; }
+.builder .henIs { font-size: 14px; color: var(--soft); }
+.builder p { margin: 0; }
+.builder .row { margin-top: 4px; }
+.builder.you { background: var(--yolk); }
+.builder.kit { background: var(--ink); color: #fff; }
+.builder.kit .henIs { color: #f3e4cd; }
+#bawkathon { background: var(--yolk); color: var(--ink); border-radius: 16px; padding: 20px 22px; display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; }
+#bawkathon b { font: 900 34px/1 var(--show); display: block; }
+#bawkathon p { margin: 4px 0 0; }
+#hiddenNote { margin: 0; }
+
 #model { min-height: 100vh; display: grid; align-items: center; padding: 60px max(4vw, 16px); color: #fff; }
 #model > div { width: min(47%, 580px); display: grid; gap: 20px; }
 #model dl { display: grid; gap: 10px; }
@@ -268,6 +286,7 @@ ol { padding-left: 22px; display: grid; gap: 14px; }
   <a href="#you">Your hen</a>
   <a href="#play">Hen fight</a>
   <a href="#launch">Launch</a>
+  <a href="#built">Builders</a>
   <a href="#board">Coins</a>
   <a href="#model">What is BAWK?</a>
   <button id="wallet">Connect wallet</button>
@@ -391,11 +410,63 @@ ol { padding-left: 22px; display: grid; gap: 14px; }
     </div>
   </section>
 
+  <section id="built">
+    <div class="wrap">
+      <h2>Built on BAWK</h2>
+      <p>Everything people are making with the 1,000 chickens, in one place. Every builder gets their own hen, hatched from their X username.</p>
+      <div id="bawkathon"><div><b>The Bawkathon is coming</b><p>Noshi Labs has announced a BAWK build contest with real prizes. Their builder kit has a JavaScript SDK, a SKILL.md for AI agents and BAWK 4B for local AI.</p></div><a class="button" href="https://noshi.cc/bawk/build/" target="_blank" rel="noopener noreferrer">Start building</a></div>
+      <div id="builders">
+        <article class="builder" data-user="Hidden_Passages">
+          <canvas aria-hidden="true"></canvas>
+          <h3>BAWK Kart</h3>
+          <p class="by">by @Hidden_Passages</p>
+          <p>A kart racer starring BAWK chickens, being built for the Bawkathon.</p>
+          <p class="henIs"></p>
+          <div class="row"><a class="button" href="https://x.com/Hidden_Passages" target="_blank" rel="noopener noreferrer">Follow on X</a><button class="alt fightThem" type="button">Fight their hen</button></div>
+        </article>
+        <article class="builder" data-user="rarecubetv">
+          <canvas aria-hidden="true"></canvas>
+          <h3>BAWK Arena</h3>
+          <p class="by">by @rarecubetv</p>
+          <p>An arena game with BAWK chickens, from the team behind RARE□TV.</p>
+          <p class="henIs"></p>
+          <div class="row"><a class="button" href="https://x.com/rarecubetv" target="_blank" rel="noopener noreferrer">Follow on X</a><button class="alt fightThem" type="button">Fight their hen</button></div>
+        </article>
+        <article class="builder" data-user="dAppStream">
+          <canvas aria-hidden="true"></canvas>
+          <h3>Scrambled</h3>
+          <p class="by">by @dAppStream</p>
+          <p>Games and toys with BAWK chickens, including Scrambled, a dancing chicken and a space ride.</p>
+          <p class="henIs"></p>
+          <div class="row"><a class="button" href="https://x.com/dAppStream" target="_blank" rel="noopener noreferrer">Follow on X</a><a class="button alt" href="https://whatdidyousay.pages.dev/" target="_blank" rel="noopener noreferrer">Try the dance</a><button class="alt fightThem" type="button">Fight their hen</button></div>
+        </article>
+        <article class="builder you" data-user="Hatchery_01">
+          <canvas aria-hidden="true"></canvas>
+          <h3>The Hatchery</h3>
+          <p class="by">by @Hatchery_01</p>
+          <p>This site. Hen cards, hen fights, the Bawk translator and a launchpad for coins paired with BAWK.</p>
+          <p class="henIs"></p>
+          <div class="row"><a class="button" href="https://x.com/Hatchery_01" target="_blank" rel="noopener noreferrer">Follow on X</a><button class="alt fightThem" type="button">Fight our hen</button></div>
+        </article>
+        <article class="builder kit" data-user="noshilabs">
+          <canvas aria-hidden="true"></canvas>
+          <h3>Built something?</h3>
+          <p class="by">The chickens and the AI are by @noshilabs</p>
+          <p>Made a game, a bot or anything else with BAWK? Tell us on X and we’ll add it here.</p>
+          <p class="henIs"></p>
+          <div class="row"><a class="button alt" href="https://x.com/intent/post?text=%40Hatchery_01%20I%20built%20something%20with%20BAWK%20%F0%9F%90%94%20" target="_blank" rel="noopener noreferrer">Tell us on X</a><a class="button alt" href="https://x.com/noshilabs" target="_blank" rel="noopener noreferrer">Follow Noshi</a></div>
+        </article>
+      </div>
+      <p class="small">Listed builders aren’t connected to The Hatchery. Their hens are just for fun.</p>
+    </div>
+  </section>
+
   <section id="board">
     <div class="wrap">
       <h2>Already paired with BAWK</h2>
       <p>Anyone can make these. Being listed here isn’t a recommendation, and nobody has checked them.</p>
       <div id="coins"></div>
+      <p id="hiddenNote" class="small" hidden></p>
       <p id="boardNote" class="small"></p>
     </div>
   </section>
@@ -948,15 +1019,21 @@ self.BIRDS = {
     const h = (Date.now() - ms) / 3.6e6;
     return h < 1 ? 'under an hour ago' : h < 36 ? `${Math.round(h)} hour${Math.round(h) === 1 ? '' : 's'} ago` : `${Math.round(h / 24)} days ago`;
   }
+  // Hidden from the board: coins that say not to buy them, and copies of $HATCH.
+  const JUNK = /do not buy|don.t buy|routing helper|\bnovalue\b/i;
+  const junk = c => JUNK.test(c.name) || JUNK.test(c.symbol) || (/^\$?hatch$/i.test(c.symbol) && c.address !== HATCH);
   function paintMarket() {
+    const shown = market.coins.filter(c => !junk(c)), hidden = market.coins.length - shown.length;
     $('sPrice').textContent = small$(market.usd);
     $('sCap').textContent = usd(market.cap);
-    $('sCoins').textContent = market.coins.length;
+    $('sCoins').textContent = shown.length;
+    $('hiddenNote').hidden = !hidden;
+    $('hiddenNote').textContent = `${hidden} more ${hidden === 1 ? 'coin is' : 'coins are'} hidden: ones named “do not buy” or “routing helper”, and copies of $HATCH. The only real $HATCH address is ${HATCH}.`;
     const when = new Date(market.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     const note = market.live ? `Live from DEX Screener, updated ${when}.` : `Saved prices from ${when}. ${framed ? 'Live prices load once the site is online.' : 'Live prices aren’t loading right now.'}`;
     $('asOf').textContent = note;
     $('boardNote').textContent = `${note} DEX Screener may not list every coin.`;
-    const list = [...market.coins].sort((a, b) => b.trades - a.trades);
+    const list = shown.sort((a, b) => (b.address === HATCH) - (a.address === HATCH) || b.trades - a.trades);
     $('coins').replaceChildren(...list.map(c => {
       const row = make('article', undefined, 'coin'), hen = make('canvas'), id = make('div'), link = make('a', 'View', 'button');
       Mascot.draw(hen, Mascot.fromSeed(c.address), 64);
@@ -1133,6 +1210,19 @@ self.BIRDS = {
   addEventListener('hashchange', () => { if (/^#fight=/.test(location.hash)) showDare(); });
   addEventListener('load', () => { if (readDare()) showDare(); });
   $('dareEnd').onclick = () => { history.replaceState(null, '', '#play'); $('f2').value = ''; showDare(); $('f2').focus(); };
+  // ---------- built on BAWK: every builder gets their own hen ----------
+  for (const card of document.querySelectorAll('.builder[data-user]')) {
+    const user = card.dataset.user, hen = Mascot.forUser(user);
+    Mascot.draw(card.querySelector('canvas'), hen.traits, 96);
+    card.querySelector('.henIs').textContent = `@${user} is a ${hen.name}, No. ${hen.number}`;
+    const fight = card.querySelector('.fightThem');
+    if (fight) fight.onclick = () => {
+      if (rival) { history.replaceState(null, '', '#play'); showDare(); }
+      $('f2').value = '@' + user;
+      $('play').scrollIntoView();
+      (readHandle($('f1').value) ? $('fightGo') : $('f1')).focus();
+    };
+  }
   $('dareGo').onclick = () => {
     const me = readHandle($('f1').value), them = readHandle($('f2').value);
     if (!/^\w{1,15}$/.test(me)) { $('fightSay').textContent = 'Add your X username first.'; $('f1').focus(); return; }
